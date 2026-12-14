@@ -76,16 +76,29 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   function about(full=false){
     const tag=full?'h1':'h2';
     return `<section class="about wrap ${full?'standalone':''}" id="about" aria-labelledby="about-title">
-      <figure><img src="${a('portrait.jpeg')}" width="791" height="994" alt="Black-and-white portrait of Alexe Andrei" decoding="async" loading="${full?'eager':'lazy'}"></figure>
+      <figure class="portrait-card">
+        <div class="portrait-view">
+          <img class="portrait-photo" src="${a('portrait.jpeg')}" width="791" height="994" alt="Black-and-white portrait of Alexe Andrei" decoding="async" loading="${full?'eager':'lazy'}">
+          <div class="viewfinder" aria-hidden="true">
+            <span>Portrait / A01</span><i></i><i></i>
+            <img class="portrait-mark" src="${a('aa-symbol.svg')}" width="805" height="690" alt="">
+          </div>
+        </div>
+        <figcaption><span>Black &amp; white</span><span>Bucharest / RO</span></figcaption>
+      </figure>
       <div class="about-copy">
-        <p class="kicker">About the filmmaker</p>
+        <p class="kicker">05 / About</p>
         <${tag} id="about-title">I’m Andrei.</${tag}>
         <p class="bio">${e(site.bio)}</p>
         <p class="bio-editing">${e(site.editing)}</p>
-        ${full?link(url('work/'),'Explore work'):link(url('about/'),'More about me')}
+        <div class="about-info">
+          <div><p class="kicker">What I do</p><ul>${site.services.map(s=>`<li>${e(s)}</li>`).join('')}</ul></div>
+          <div><p class="kicker">Based in</p><p>${e(site.location)}</p>
+          <p class="kicker">How I work</p><p>From concept to final frame.<br>Independent productions &amp; collaborations.</p>
+          ${full?link(url('work/'),'Explore work'):link(url('about/'),'More about me')}</div>
+        </div>
       </div>
-    </section>
-    ${full?`<section class="wrap about-services"><h2 class="kicker">What I do</h2><ul class="services">${site.services.map(s=>`<li>${e(s)}</li>`).join('')}</ul></section>`:''}`;
+    </section>`;
   }
   function work(){
     const lead=selected[0], pair=selected.slice(1);
