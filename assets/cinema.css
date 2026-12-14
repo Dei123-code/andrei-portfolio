@@ -111,3 +111,36 @@ html.film-open { overflow:hidden; }
   .top-nav a:hover,.top-nav a:focus-visible,.top-nav a[aria-current]{color:var(--fg)}
   .top-nav a:is(:hover,:focus-visible,[aria-current])::after{transform:scaleX(1)}
 }
+
+/* Keep playback in the portfolio, including mobile browsers without native dialog. */
+.film-dialog:not([open]),.film-retry{display:none}
+.film-dialog[open]{z-index:500}
+.film-open .section-navigation{visibility:hidden}
+@media (max-width:900px),(pointer:coarse){
+  .film-dialog[open]{
+    --edge-top:env(safe-area-inset-top,0px);
+    --edge-bottom:env(safe-area-inset-bottom,0px);
+    --player-height:calc(100vh - 104px - var(--edge-top) - var(--edge-bottom));
+    display:grid;grid-template-rows:52px minmax(0,1fr) 52px;
+    width:100%;height:100vh;height:100dvh;min-width:0;max-width:none;max-height:none;
+    padding:var(--edge-top) env(safe-area-inset-right,0px) var(--edge-bottom) env(safe-area-inset-left,0px);
+    background:#000;overflow:hidden;overscroll-behavior:contain
+  }
+  @supports(height:100dvh){
+    .film-dialog[open]{--player-height:calc(100dvh - 104px - var(--edge-top) - var(--edge-bottom))}
+  }
+  .film-toolbar,.film-footer{padding:0 1rem;flex-wrap:nowrap;min-width:0}
+  .film-toolbar h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+  .film-close,.film-retry{flex:none;padding:0;min-height:44px}
+  .film-screen{margin:auto;align-self:center;max-height:100%;width:min(100%,calc(var(--player-height) * var(--film-ratio)));min-height:0}
+  .film-footer{position:relative}
+  .film-footer p{position:absolute;bottom:100%;left:0;right:0;text-align:center;pointer-events:none;background:#000b;line-height:1.75}
+  .film-retry{display:block;color:var(--muted);font-size:.76rem;margin-left:auto}
+  .film-fallback,.case-cover .external-drive{display:none}
+}
+@media (max-height:500px) and (orientation:landscape) and (max-width:900px),
+       (max-height:500px) and (orientation:landscape) and (pointer:coarse){
+  .film-dialog[open]{grid-template-rows:44px minmax(0,1fr)}
+  .film-footer{display:none}
+  .film-screen{width:100%;height:100%;aspect-ratio:auto}
+}

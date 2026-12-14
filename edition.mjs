@@ -65,25 +65,23 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   };
 
   function launch(p,cls,contents){
-    return `<a class="${cls}" href="${p.drive}/view" target="_blank" rel="noopener noreferrer" data-film-link data-embed-src="${p.drive}/preview" data-film-title="${e(p.title)}" data-film-ratio="${p.width/p.height}" data-project-url="${projectUrl(p)}" aria-label="Play ${e(p.title)}">${contents}</a>`;
+    return `<button type="button" class="${cls}" data-film-link data-embed-src="${p.drive}/preview" data-film-title="${e(p.title)}" data-film-ratio="${p.width/p.height}" data-project-url="${projectUrl(p)}" aria-label="Play ${e(p.title)}">${contents}</button>
+      <noscript><iframe class="drive-player" style="--ratio:${p.width}/${p.height}" src="${p.drive}/preview" title="${e(p.title)} — Google Drive player" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></noscript>`;
   }
   function cover(p,{priority=false,archive=false}={}){
     const loading=priority?'loading="eager" fetchpriority="high"':'loading="lazy"';
-    return `<div class="slate-window" style="aspect-ratio:${p.width}/${p.height}" aria-hidden="true">
+    return `<span class="slate-window" style="aspect-ratio:${p.width}/${p.height}" aria-hidden="true">
       <img class="film-still" src="${a('stills/'+p.slug+'.webp')}" width="${p.width*90}" height="${p.height*90}" alt="" ${loading} decoding="async">
       <span class="play-cue">${archive?'Play film':e(p.duration)}</span>
-    </div>`;
+    </span>`;
   }
   function player(p){
-    return `<div class="inline-film">
-      <a class="film-poster" href="${p.drive}/view" target="_blank" rel="noopener noreferrer" aria-label="Open player for ${e(p.title)}">${cover(p,{priority:true})}</a>
-      <template><iframe class="drive-player" style="--ratio:${p.width}/${p.height}" src="${p.drive}/preview" title="${e(p.title)} — Google Drive player" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></template>
-    </div>`;
+    return `<div class="inline-film">${launch(p,'film-poster',cover(p,{priority:true}))}</div>`;
   }
-  const dialog=`<dialog class="film-dialog" aria-labelledby="film-title" data-film-dialog>
+  const dialog=`<dialog class="film-dialog" role="dialog" aria-modal="true" aria-labelledby="film-title" data-film-dialog>
     <div class="film-toolbar"><h2 id="film-title"></h2><button type="button" class="film-close" data-film-close autofocus>Close <span aria-hidden="true">×</span></button></div>
     <div class="film-screen" data-film-screen></div>
-    <div class="film-footer"><p role="status" data-film-status></p><a class="film-details" data-film-details>Project details ${arrow}</a><a class="film-fallback" data-film-fallback target="_blank" rel="noopener noreferrer">Open in Drive ${arrow}</a></div>
+    <div class="film-footer"><p role="status" data-film-status></p><a class="film-details" data-film-details>Project details ${arrow}</a><button type="button" class="film-retry" data-film-retry>Reload player</button><a class="film-fallback" data-film-fallback target="_blank" rel="noopener noreferrer">Open in Drive ${arrow}</a></div>
   </dialog>`;
   function projectCard(p,i){
     return `<article class="project-entry ${p.height>p.width?'portrait-format':'landscape-format'}">
@@ -169,11 +167,11 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     const id=String(projects.indexOf(p)+1).padStart(3,'0');
     return `<article class="film-entry ${p.height>p.width?'portrait-format':'landscape-format'}" data-project data-tags="${e(JSON.stringify(labels))}">
       ${launch(p,'film-index-link',`
-        <div class="film-slate" aria-hidden="true">
-          <div class="slate-label"><b>AA / ${id}</b><span>${e(p.format)}</span><span>${e(p.duration)}</span></div>
+        <span class="film-slate" aria-hidden="true">
+          <span class="slate-label"><b>AA / ${id}</b><span>${e(p.format)}</span><span>${e(p.duration)}</span></span>
           ${cover(p,{archive:true})}
-          <div class="slate-scale">${p.width}:${p.height}<i></i><b></b></div>
-        </div>
+          <span class="slate-scale">${p.width}:${p.height}<i></i><b></b></span>
+        </span>
       `)}
       <a class="film-index-link" href="${projectUrl(p)}">
         <div class="film-index-caption"><h2>${e(p.title)}</h2><span>${e(p.year||'')}</span>${arrow}</div>
@@ -207,7 +205,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
       <a class="back-link" href="${url('work/')}">← Back to archive</a>
       <div class="film-layout ${p.height>p.width?'film-vertical':'film-wide'}">
         <header class="film-heading"><p class="kicker">${number(index+1)} / ${e(p.kind)}</p><h1>${e(p.title)}</h1></header>
-        <figure class="case-cover">${player(p)}<figcaption><a class="text-link" href="${p.drive}/view" target="_blank" rel="noopener noreferrer">Open in Google Drive ${arrow}</a></figcaption></figure>
+        <figure class="case-cover">${player(p)}<figcaption class="external-drive"><a class="text-link" href="${p.drive}/view" target="_blank" rel="noopener noreferrer">Open in Google Drive ${arrow}</a></figcaption></figure>
         <div class="film-story"><p class="film-description">${e(p.description)}</p>
           <dl class="metadata">${pairs.map(([k,v])=>`<div><dt>${k}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
           <p class="film-tags">${labelsFor(p).map(e).join(' / ')}</p>

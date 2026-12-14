@@ -18,7 +18,7 @@ const filterEmpty = document.querySelector('[data-filter-empty]');
 const tags = new Map(projectCards.map(card => [card, JSON.parse(card.dataset.tags || '[]')]));
 const archiveFormats = {work:'All','short-form':'Short Form','long-form':'Long Form'};
 const archiveNav = filterButtons.length
-  ? [...document.querySelectorAll('nav a[data-key]')].filter(a => Object.hasOwn(archiveFormats, a.dataset.key))
+  ? [...document.querySelectorAll('nav a[data-key]')].filter(a => Object.prototype.hasOwnProperty.call(archiveFormats, a.dataset.key))
   : [];
 function applyFilter(value, updateUrl = false) {
   const chosen = filterButtons.some(button => button.dataset.filter === value) ? value : 'All';
@@ -129,76 +129,95 @@ reducedMotion.addEventListener('change', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) document.querySelectorAll('.preview-video').forEach(stopVideo);
 });
-// Mount the inline Drive player only when requested. Without JS the cover links to Drive.
-for (const poster of document.querySelectorAll('.film-poster')) {
-  poster.addEventListener('click', event => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    const frame = poster.nextElementSibling.content.querySelector('iframe').cloneNode();
-    event.preventDefault();
-    poster.parentElement.replaceChildren(frame);
-    frame.focus({preventScroll:true});
-  });
+// A play control never navigates. Keep the Drive preview inside this document.
+function makeFrame(button) {
+  const frame = document.createElement('iframe');
+  frame.title = button.dataset.filmTitle + ' — Google Drive player';
+  frame.allow = 'autoplay; fullscreen; picture-in-picture';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  frame.src = button.dataset.embedSrc;
+  return frame;
 }
-// Native dialog supplies focus containment and Escape. The link still works without JavaScript.
-if (dialog && typeof dialog.showModal === 'function') {
+
+if (dialog) {
   const screen = dialog.querySelector('[data-film-screen]');
   const title = dialog.querySelector('h2');
   const fallback = dialog.querySelector('[data-film-fallback]');
+  const details = dialog.querySelector('[data-film-details]');
   const message = dialog.querySelector('[data-film-status]');
+  const close = dialog.querySelector('[data-film-close]');
+  const nativeModal = typeof dialog.showModal === 'function';
+  const touchLayout = matchMedia('(max-width: 900px), (pointer: coarse)');
   let trigger = null;
   let loadTimer;
 
   function closePlayer() {
+    if (!trigger) return;
     clearTimeout(loadTimer);
     screen.replaceChildren();
-    if (dialog.open) dialog.close();
+    if (nativeModal && dialog.open) dialog.close();
+    else dialog.removeAttribute('open');
+    document.documentElement.classList.remove('film-open');
+    trigger.focus({preventScroll:true});
+    trigger = null;
   }
+
+  function loadPlayer() {
+    clearTimeout(loadTimer);
+    message.textContent = 'Loading player…';
+    const frame = makeFrame(trigger);
+    const help = () => { message.textContent = 'Try reloading the player.'; };
+    loadTimer = setTimeout(help, 10000);
+    frame.addEventListener('error', () => {
+      if (!screen.contains(frame)) return;
+      clearTimeout(loadTimer);
+      help();
+    });
+    frame.addEventListener('load', () => {
+      if (!screen.contains(frame)) return;
+      clearTimeout(loadTimer);
+      message.textContent = '';
+    });
+    screen.replaceChildren(frame);
+  }
+
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
     closePlayer();
   });
-  dialog.addEventListener('close', () => {
-    clearTimeout(loadTimer);
-    screen.replaceChildren();
-    document.documentElement.classList.remove('film-open');
-    trigger?.focus({ preventScroll: true });
-    trigger = null;
+  if (!nativeModal) document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closePlayer();
   });
-  dialog.querySelector('[data-film-close]').addEventListener('click', closePlayer);
+  close.addEventListener('click', closePlayer);
+  dialog.querySelector('[data-film-retry]').addEventListener('click', loadPlayer);
   window.addEventListener('pagehide', closePlayer);
 
-  for (const link of document.querySelectorAll('[data-film-link]')) {
-    link.addEventListener('click', event => {
-      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (dialog.open) return;
-      trigger = link;
-      document.querySelectorAll('video').forEach(stopVideo);
-      title.textContent = link.dataset.filmTitle;
-      fallback.href = link.href;
-      dialog.querySelector('[data-film-details]').href = link.dataset.projectUrl;
-      dialog.style.setProperty('--film-ratio', link.dataset.filmRatio);
-      message.textContent = 'Loading player…';
-      dialog.showModal();
+  for (const button of document.querySelectorAll('[data-film-link]')) {
+    button.addEventListener('click', () => {
+      if (trigger) return;
+      const inline = button.closest('.inline-film');
+      if (inline && !touchLayout.matches) {
+        const frame = makeFrame(button);
+        frame.className = 'drive-player';
+        frame.style.setProperty('--ratio', button.dataset.filmRatio);
+        inline.replaceChildren(frame);
+        frame.focus({preventScroll:true});
+        return;
+      }
+      trigger = button;
+      title.textContent = button.dataset.filmTitle;
+      fallback.href = button.dataset.embedSrc.replace(/\/preview$/, '/view');
+      details.href = button.dataset.projectUrl;
+      details.hidden = details.pathname === location.pathname;
+      dialog.style.setProperty('--film-ratio', button.dataset.filmRatio);
       document.documentElement.classList.add('film-open');
-
-      const frame = document.createElement('iframe');
-      frame.title = title.textContent + ' — Google Drive player';
-      frame.allow = 'autoplay; fullscreen; picture-in-picture';
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      const loadHelp = () => { message.textContent = 'Trouble playing? Open the film in Drive.'; };
-      loadTimer = setTimeout(loadHelp, 9000);
-      frame.addEventListener('error', () => {
-        clearTimeout(loadTimer);
-        loadHelp();
-      });
-      frame.addEventListener('load', () => {
-        clearTimeout(loadTimer);
-        message.textContent = '';
-      });
-      frame.src = link.dataset.embedSrc;
-      screen.replaceChildren(frame);
+      if (nativeModal) dialog.showModal();
+      else {
+        dialog.setAttribute('open', '');
+        close.focus({preventScroll:true});
+      }
+      loadPlayer();
     });
   }
 }
