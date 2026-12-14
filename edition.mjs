@@ -1,0 +1,122 @@
+export const chapters = [
+  { id: 'landing', label: 'INTRO' },
+  { id: 'work', label: 'WORK' },
+  { id: 'contact', label: 'CONTACT' }
+];
+
+export function scrollMeterMarkup() {
+  return '<div class="scroll-meter" data-scroll-meter role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="scroll-meter-track" aria-hidden="true"><span class="scroll-meter-thumb"></span></span><span class="scroll-meter-value" data-scroll-progress aria-hidden="true">000%</span></div>';
+}
+
+export function sequenceMarkup({ home, active, url }) {
+  const current = home || active === 'about' ? 'landing' : active === 'contact' ? 'contact' : 'work';
+  const initial = chapters.findIndex(c => c.id === current);
+  const dest = id => home ? '#' + id : url('') + '#' + id;
+  const link = (k, slot) => {
+    const c = chapters[(initial + k + 3) % 3];
+    return `<a class="rail-link" href="${dest(c.id)}" data-key="${c.id}" data-rail-part="${k}" style="--slot:${slot}"${k === 0 ? ' aria-current="location"' : ''}><span>${c.label}</span></a>`;
+  };
+  const mobileLinks = chapters.map(c => `<a href="${dest(c.id)}" data-sequence-link="${c.id}"${c.id === current ? ` aria-current="${home ? 'location' : 'page'}"` : ''}>${c.label}</a>`).join('');
+  return `<nav class="rail" aria-label="Section navigation" data-rail data-current="${current}" data-home="${home}" data-open="idle"><span class="rail-surface" aria-hidden="true"></span>${link(0,0)}${link(1,1)}${link(2,-1)}</nav>
+    <nav class="section-navigation" aria-label="Mobile section navigation" data-sequence data-sequence-variant="mobile" data-sequence-mode="${home ? 'sections' : 'pages'}">${mobileLinks}</nav>`;
+}
+
+
+export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,origin}) {
+  const live=projects.filter(p=>p.status==='published');
+  const selected=live.filter(p=>p.selected).sort((a,b)=>(a.selectionOrder??99)-(b.selectionOrder??99));
+  const pending=projects.filter(p=>p.status==='draft');
+  const feature=live.find(p=>p.slug===site.heroProject) || selected[0] || live[0];
+  const number=n=>String(n).padStart(2,'0');
+  const projectUrl=p=>url('work/'+p.slug+'/');
+  const kind=p=>p.displayType||p.categories[0]||p.format;
+  const still=p=>p.thumbnail?{src:p.thumbnail,alt:p.thumbnailAlt||('Still from '+p.title),width:p.width||1600,height:p.height||900}:null;
+  const img=s=>`<span class="placeholder" style="--ratio:${s.width}/${s.height}">${s.width>s.height?'16 : 9':'9 : 16'}</span>`;
+  const arrow=`<span class="arrow" aria-hidden="true">↗</span>`;
+  const link=(path,label)=>`<a class="text-link" href="${path}">${label} ${arrow}</a>`;
+  const logo='<span class="mark">A/A</span>';
+  const mail=url('contact/');
+  const para=s=>String(s).split(/\n\s*\n/).map(t=>`<p>${e(t)}</p>`).join('');
+  const shell=(title,description,route,active,body,draft=false)=>{
+    const full=title?title+' — '+site.name:site.name+' — Film & Editing';
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0a">
+    <title>${e(full)}</title><meta name="description" content="${e(description)}"><meta name="robots" content="${site.allowIndexing&&!draft?'index,follow':'noindex,nofollow'}">
+    <meta property="og:type" content="website"><meta property="og:site_name" content="Alexe Andrei"><meta property="og:title" content="${e(full)}"><meta property="og:description" content="${e(description)}">
+    <link rel="stylesheet" href="${a('styles.css')}"><link rel="stylesheet" href="${a('cinema.css')}"><script src="${a('app.js')}" defer></script><script src="${a('cinema.js')}" defer></script></head>
+    <body class="has-responsive-navigation" data-page="${e(active||'home')}"><a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="mast" id="top"><a class="brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><div class="mast-inner"><span class="mast-title">Film &amp; Editing</span><a class="mast-email" href="${mail}">Get in touch ${arrow}</a></div></header>
+    ${sequenceMarkup({home:route==='',active,url})}<main id="main-content" tabindex="-1">${body}</main>
+    <footer class="site-footer wrap"><a class="footer-brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><span>© ${e(site.copyrightYear)} Alexe Andrei</span><a href="#top">Back to top ↑</a></footer>
+    ${scrollMeterMarkup()}<div class="page-shutter" aria-hidden="true"><span class="shutter-panel shutter-top"></span><span class="shutter-panel shutter-bottom"></span><span class="shutter-center">${logo}</span></div><p class="sr-only" role="status" data-global-status></p></body></html>`;
+  };
+
+  function projectCard(p,i){
+    const t=still(p), vert=t.height>t.width;
+    return `<article class="project-entry ${vert?'portrait-format':'landscape-format'}" data-project data-tags="${e(JSON.stringify([...new Set([...p.roles,...p.categories,...p.tags,p.format])]))}"><a class="project-link" href="${projectUrl(p)}" aria-label="View project: ${e(p.title)}">
+    <div class="frame" data-preview-wrap style="--ratio:${t.width}/${t.height}">${img(t)}${p.preview?`<video class="preview-video" data-src="${e(mediaUrl(p.preview))}" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>`:''}</div>
+    <div class="project-caption"><p class="kicker"><span class="index">${number(i+1)}</span>${e(kind(p))}${p.client?' · '+e(p.client):' · '+e(p.format)}${p.year?' · '+e(p.year):''}</p><h3>${e(p.title)}</h3><span class="project-enter">View project ${arrow}</span></div></a></article>`;
+  }
+  function archiveList(items){
+    return items.length?`<details class="development"><summary>In development <span>${number(items.length)}</span></summary><ul>${items.map(p=>`<li><a href="${projectUrl(p)}">${e(p.title)} <span>Project notes ${arrow}</span></a></li>`).join('')}</ul></details>`:'';
+  }
+  const reelAction='<button type="button" class="hero-cta reel-pending" disabled>Watch Showreel <small>Coming soon</small></button>';
+  function hero(){
+    const hs=feature&&(feature.stills[(feature.heroStill||0)-1]||still(feature));
+    return `<section class="hero wrap" id="landing" aria-labelledby="hero-title"><div class="hero-copy"><p class="kicker location">${e(site.location)}</p>
+    <h1 id="hero-title">Alexe <br>Andrei<span class="period">.</span></h1><p class="roles">${site.roles.map(e).join(' / ')}</p><div class="hero-actions"><a class="hero-cta" href="#work">Explore Work <span class="arrow" aria-hidden="true">↓</span></a>${reelAction}</div></div>
+    ${hs?`<figure class="hero-figure"><a class="hero-picture" href="${projectUrl(feature)}" aria-label="View project: ${e(feature.title)}">${img(hs,true)}</a><figcaption><span class="kicker">Selected work</span><a href="${projectUrl(feature)}">${e(feature.title)}&nbsp;${arrow}</a></figcaption></figure>`:''}</section>`;
+  }
+  function contact(full=false){
+    const tag=full?'h1':'h2';
+    return `<section id="contact" class="contact wrap ${full?'standalone':''}"><p class="kicker">03 / Contact</p><${tag}>Have a story?</${tag}><p class="pending">Contact details coming soon</p><div class="contact-foot"><span>${e(site.location)}</span>${full?link(url('work/'),'Explore work'):link(url('contact/'),'Contact')}${link(url('about/'),'About')}</div></section>`;
+  }
+  function history(title,items){
+    return items?.length?`<section class="case-text"><h2 class="kicker">${e(title)}</h2><dl>${items.map(i=>`<div><dt>${e(i.year||'')}</dt><dd>${e(i.title)}. ${e(i.description||'')}</dd></div>`).join('')}</dl></section>`:'';
+  }
+  function about(full=false){
+    const tag=full?'h1':'h2';
+    return `<section class="about wrap ${full?'standalone':''}" id="about"><figure><span class="placeholder">Portrait</span></figure><div><p class="kicker">About the filmmaker</p><${tag}>I’m Andrei.</${tag}><p class="bio">${e(site.bio)}</p>${full?`<p>${e(site.positioning)}</p>${site.longBio?para(site.longBio):''}<h2 class="kicker about-label">What I do</h2><ul class="services">${site.services.map(s=>`<li>${e(s)}</li>`).join('')}</ul>`:link(url('about/'),'More about me')}</div></section>`;
+  }
+  function work(){
+    const lead=selected[0], pair=selected.slice(1);
+    return `<section class="work wrap" id="work" aria-labelledby="work-title"><div class="section-title"><div><p class="kicker">02 / Portfolio</p><h2 id="work-title">Selected work<span class="period">.</span></h2></div>${link(url('work/'),'Full archive')}</div>
+    ${lead?`<div class="lead-project">${projectCard(lead,0)}</div>`:''}${pair.length?`<div class="project-pair">${pair.map((p,i)=>projectCard(p,i+1)).join('')}</div>`:''}
+    <div class="format-links"><span class="kicker">Browse by format</span>${link(url('short-form/'),'Short form')}${link(url('long-form/'),'Long form')}</div></section>`;
+  }
+  function archive(type=''){
+    const list=type?live.filter(p=>p.format===type):[...selected,...live.filter(p=>!selected.includes(p))];
+    const drafts=pending.filter(p=>!type||p.format===type);
+    return `<section class="archive wrap standalone"><p class="kicker">02 / Film archive</p><h1>${e(type||'Work')}<span class="period">.</span></h1>
+    ${type?link(url('work/'),'All work'):`<div class="filter-bar" aria-label="Filter projects" role="group">${['All',...filters].map(f=>`<button type="button" data-filter="${e(f)}" aria-pressed="${f==='All'}">${e(f)}</button>`).join('')}</div><p class="archive-status kicker" role="status" data-filter-status aria-live="polite">${list.length} entries</p>`}
+    <div class="archive-grid">${list.map(projectCard).join('')}</div><p class="empty-state" data-filter-empty hidden>No projects in this category yet.</p>${archiveList(drafts)}</section>`;
+  }
+  function project(p,index){
+    const t=still(p), film=p.fullFilm;
+    const nextList=t?[...selected,...live.filter(other=>!selected.includes(other))]:projects, next=nextList[(nextList.indexOf(p)+1)%nextList.length];
+    const pairs=[['Format',kind(p)],['Running time','—'],['Year','—'],['My role',p.roles.join(' / ')],['Running time',p.duration],['Year',p.year],['Client / context',p.client||p.context]].filter(x=>x[1]);
+    const technical=Object.entries(p.technical||{}).filter(([,v])=>v);
+    const rows=items=>items.map(([k,v])=>`<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('');
+    const poster=t?img(t,true):'';
+    const cover=poster;
+    return `<article class="case wrap standalone"><a class="back-link" href="${url('work/')}">← Back to archive</a><p class="kicker">Project ${number(index+1)} / ${e(kind(p))}</p><h1>${e(p.title)}</h1>
+    ${cover?`<figure class="case-cover ${t&&t.height>t.width?'vertical':''}">${cover}</figure>`:''}
+    <dl class="metadata">${rows(pairs)}</dl>${p.description?`<section class="case-text"><h2 class="kicker">The project</h2><div>${para(p.description)}</div></section>`:''}
+    ${p.approach?`<section class="case-text"><h2 class="kicker">The approach</h2><div>${para(p.approach)}</div></section>`:''}
+    <section class="case-text"><h2 class="kicker">The project</h2><p>Project details coming soon.</p></section>
+    ${next&&next!==p?`<div class="next-project"><span class="kicker">Next project</span>${link(projectUrl(next),e(next.title))}</div>`:''}</article>`;
+  }
+  const description='Alexe Andrei is a filmmaker, editor and cinematographer based in Bucharest, Romania. From concept to final frame.';
+  const home=hero()+`<section class="statement wrap"><p class="kicker">01 / Practice</p><p>${e(site.positioning)}</p></section>`+work()+about()+contact();
+  const pages=[
+    ['', '', '',description,home],
+    ['work/','work','Work','The editing and cinematography archive of Alexe Andrei.',archive()],
+    ['short-form/','short-form','Short form','Short films, campaigns and vertical edits by Alexe Andrei.',archive('Short Form')],
+    ['long-form/','long-form','Long form','Documentaries and longer films by Alexe Andrei.',archive('Long Form')],
+    ['about/','about','About','Meet Alexe Andrei, a filmmaker and editor based in Bucharest.',about(true)],
+    ['contact/','contact','Contact','Contact Alexe Andrei for film and editing.',contact(true)]
+  ];
+  const cases=projects.map((p,i)=>['work/'+p.slug+'/','work',p.title,p.description||('Project notes for '+p.title+'.'),project(p,i),p.status==='draft']);
+  const missing=['404.html','','Page not found','Return to the film archive.',`<section class="standalone wrap"><p class="kicker">404 / Off the timeline</p><h1>Frame missing.</h1>${link(url(''),'Back to home')}</section>`,true];
+  return [...pages,...cases,missing].map(([route,active,title,desc,body,draft])=>({route,draft,html:shell(title,desc,route,active,body,draft)}));
+}
+
