@@ -26,7 +26,11 @@ const pages=edition({site,projects,filters,url,a,e});
 await cp('assets','public/assets',{recursive:true});
 for(const {route,html} of pages){
  const file='public/'+route+(route.endsWith('.html')?'':'index.html');
- if(/mailto:|@|<video|undefined|\.mp4/i.test(html))throw Error(file);
+ if(/mailto:|@|<video|undefined/i.test(html))throw Error(file);
+ for (const [,src,id] of html.matchAll(/data-media-src="([^"]+)" data-embed-src="https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/preview"/g)){
+   const film=projects.find(p=>p.driveId===id);
+   if(!film || src!==url('media/'+film.slug+'.mp4'))throw Error('Mismatched playback file');
+ }
  for(const [,src] of html.matchAll(/<img [^>]*src="([^"]+)"/g)){
    if(!stills.has(src) && src!==a('aa-symbol.svg') && !(src===a('portrait.jpeg') && ['','about/'].includes(route)))throw Error(src);
  }
@@ -40,6 +44,7 @@ for(const {html} of pages)for(const [,target] of html.matchAll(/(?:href|src)="([
    if(!match||!ids.has(match[1]))throw Error('Invalid Drive target');
    continue;
  }
+ if(projects.some(p=>target===url('media/'+p.slug+'.mp4')))continue;
  const [resource,id]=target.split('#');
  const path=resource.split('?')[0];
  if(path){if(!path.startsWith(base))throw Error(path);await access('public/'+path.slice(base.length)+(path.endsWith('/')?'index.html':''));}

@@ -144,3 +144,33 @@ html.film-open { overflow:hidden; }
   .film-footer{display:none}
   .film-screen{width:100%;height:100%;aspect-ratio:auto}
 }
+
+/* Playback controls keep a large touch area around fine strokes. */
+.movie{--light:#fff;position:relative;isolation:isolate;width:100%;height:100%;overflow:hidden;background:#000;color:var(--light);font:500 11px/1 var(--mono);font-variant-numeric:tabular-nums}
+.inline-film .movie{height:auto;aspect-ratio:var(--ratio)}
+.movie:fullscreen{width:100%;height:100%;aspect-ratio:auto}
+.movie video{display:block;width:100%;height:100%;object-fit:contain;cursor:pointer;background:#000}
+.movie-controls{position:absolute;inset:auto 0 0;display:flex;align-items:center;padding:2rem .4rem .25rem;background:linear-gradient(transparent,rgba(0,0,0,.7));transition:opacity .24s;pointer-events:none}
+.movie-controls>*{pointer-events:auto}
+.movie-controls button{display:grid;place-items:center;flex:0 0 44px;height:44px;padding:0;touch-action:manipulation}
+.movie-controls button:hover{color:#d7d4ca}
+.movie-controls svg{width:19px;height:19px}
+.movie-controls :focus-visible{outline:1px solid currentColor;outline-offset:-5px}
+.movie-time,.movie-end{letter-spacing:.02em;pointer-events:none}
+.movie-end{color:#eee;margin-right:.25rem}
+.movie-seek{appearance:none;-webkit-appearance:none;flex:1;min-width:0;height:44px;margin:0 .8rem;cursor:pointer;touch-action:none;background:linear-gradient(to right,#fff var(--played),#ffffff59 var(--played)) center/100% 2px no-repeat}
+.movie-seek::-webkit-slider-thumb{-webkit-appearance:none;width:7px;height:7px;border-radius:50%;background:#fff}
+.movie-seek::-moz-range-thumb{width:7px;height:7px;border-radius:50%;border:0;background:#fff}
+.movie-seek::-moz-range-track{background:transparent}
+.movie-seek:disabled{opacity:.55}
+.movie.idle:not(:has(:focus-visible)) .movie-controls{opacity:0}
+.movie.idle:not(:has(:focus-visible)) .movie-controls>*{pointer-events:none}
+.movie.buffering:after{content:"";position:absolute;top:50%;left:50%;height:24px;width:24px;margin:-12px;border:1px solid #fff5;border-top-color:#fff;border-radius:50%;pointer-events:none;animation:movie-load .9s linear infinite}
+@keyframes movie-load{to{transform:rotate(360deg)}}
+@media(max-width:450px),(pointer:coarse){
+ .movie-controls{padding:1.75rem .125rem .125rem}
+ .movie-seek{margin-inline:.55rem}
+ .movie-controls svg{width:18px;height:18px}
+ .movie-time,.movie-end{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){.movie-controls{transition:none}.movie.buffering:after{animation:none}}

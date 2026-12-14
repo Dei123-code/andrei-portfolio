@@ -65,7 +65,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   };
 
   function launch(p,cls,contents){
-    return `<button type="button" class="${cls}" data-film-link data-embed-src="${p.drive}/preview" data-film-title="${e(p.title)}" data-film-ratio="${p.width/p.height}" data-project-url="${projectUrl(p)}" aria-label="Play ${e(p.title)}">${contents}</button>
+    return `<button type="button" class="${cls}" data-film-link data-media-src="${url('media/'+p.slug+'.mp4')}" data-embed-src="${p.drive}/preview" data-film-title="${e(p.title)}" data-film-ratio="${p.width/p.height}" data-project-url="${projectUrl(p)}" aria-label="Play ${e(p.title)}">${contents}</button>
       <noscript><iframe class="drive-player" style="--ratio:${p.width}/${p.height}" src="${p.drive}/preview" title="${e(p.title)} — Google Drive player" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></noscript>`;
   }
   function cover(p,{priority=false,archive=false}={}){
@@ -81,7 +81,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   const dialog=`<dialog class="film-dialog" role="dialog" aria-modal="true" aria-labelledby="film-title" data-film-dialog>
     <div class="film-toolbar"><h2 id="film-title"></h2><button type="button" class="film-close" data-film-close autofocus>Close <span aria-hidden="true">×</span></button></div>
     <div class="film-screen" data-film-screen></div>
-    <div class="film-footer"><p role="status" data-film-status></p><a class="film-details" data-film-details>Project details ${arrow}</a><button type="button" class="film-retry" data-film-retry>Reload player</button><a class="film-fallback" data-film-fallback target="_blank" rel="noopener noreferrer">Open in Drive ${arrow}</a></div>
+    <div class="film-footer"><p role="status" data-film-status></p><a class="film-details" data-film-details>Project details ${arrow}</a><button type="button" class="film-retry" data-film-retry hidden>Reload player</button><a class="film-fallback" data-film-fallback target="_blank" rel="noopener noreferrer">Open in Drive ${arrow}</a></div>
   </dialog>`;
   function projectCard(p,i){
     return `<article class="project-entry ${p.height>p.width?'portrait-format':'landscape-format'}">

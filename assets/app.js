@@ -129,7 +129,170 @@ reducedMotion.addEventListener('change', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) document.querySelectorAll('.preview-video').forEach(stopVideo);
 });
-// A play control never navigates. Keep the Drive preview inside this document.
+// Film controls are created only after the visitor selects a title.
+const icons = {
+  play:'<path d="M6 4l13 8-13 8Z"/>',
+  pause:'<path d="M8 4v16M16 4v16"/>',
+  muted:'<path d="M2 9h4l5-4v14l-5-4H2Z M16 9l6 6m0-6-6 6"/>',
+  sound:'<path d="M2 9h4l5-4v14l-5-4H2Z M15 8a6 6 0 010 8 M18 5a10 10 0 010 14"/>',
+  expand:'<path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/>',
+  shrink:'<path d="M10 4v6H4m16 0h-6V4m0 16v-6h6M4 14h6v6"/>'
+};
+function icon(button, name, label) {
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">'+icons[name]+'</svg>';
+}
+function clock(value) {
+  const seconds = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
+  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function mountMovie(host, button, onError) {
+  const root = document.createElement('div');
+  root.className = 'movie';
+  root.style.setProperty('--ratio',button.dataset.filmRatio);
+  root.innerHTML = `<video muted playsinline autoplay preload="metadata"></video>
+    <div class="movie-controls" role="group" aria-label="Playback controls">
+      <button type="button" class="movie-toggle"></button>
+      <span class="movie-time"></span>
+      <input class="movie-seek" aria-label="Seek" type="range" min="0" max="1" step="0.05" value="0" disabled>
+      <span class="movie-end"></span>
+      <button type="button" class="movie-audio"></button>
+      <button type="button" class="movie-size"></button>
+    </div>`;
+  const video = root.querySelector('video');
+  const toggle = root.querySelector('.movie-toggle');
+  const audio = root.querySelector('.movie-audio');
+  const size = root.querySelector('.movie-size');
+  const bar = root.querySelector('input');
+  const time = root.querySelector('.movie-time');
+  const end = root.querySelector('.movie-end');
+  const controls = root.querySelector('.movie-controls');
+  let hideTimer, delay, closed = false, scrubbing = false;
+  video.defaultMuted = true;
+  video.muted = true;
+  video.playsInline = true;
+  video.setAttribute('aria-label',button.dataset.filmTitle);
+  video.poster = button.querySelector('img').src;
+  host.replaceChildren(root);
+
+  function wake() {
+    clearTimeout(hideTimer);
+    root.classList.remove('idle');
+    if (!video.paused && !scrubbing) hideTimer = setTimeout(()=>root.classList.add('idle'),2900);
+  }
+  function updateTime() {
+    const duration = video.duration;
+    const valid = Number.isFinite(duration) && duration > 0;
+    bar.disabled = !valid;
+    if (valid) bar.max = duration;
+    if (!scrubbing) bar.value = video.currentTime;
+    const now = scrubbing ? Number(bar.value) : video.currentTime;
+    time.textContent = clock(now);
+    end.textContent = valid ? clock(duration) : '–:––';
+    bar.setAttribute('aria-valuetext',time.textContent+' of '+end.textContent);
+    bar.style.setProperty('--played',(valid ? now/duration*100 : 0)+'%');
+  }
+  function updatePlay() {
+    icon(toggle,video.paused?'play':'pause',video.paused?'Play':'Pause');
+    wake();
+  }
+  function updateAudio() {
+    icon(audio,video.muted?'muted':'sound',video.muted?'Unmute':'Mute');
+    wake();
+  }
+  function updateSize() {
+    const full = document.fullscreenElement === root || document.webkitFullscreenElement === root;
+    icon(size,full?'shrink':'expand',full?'Exit fullscreen':'Fullscreen');
+    wake();
+  }
+  function start() {
+    video.play().catch(err=>{
+      if(closed || err.name==='AbortError')return;
+      if(err.name==='NotSupportedError') fail();
+      else updatePlay();
+    });
+  }
+  function switchPlay() {
+    if(video.paused)start();
+    else video.pause();
+  }
+  async function fullscreen(){
+    try {
+      if(document.fullscreenElement) await document.exitFullscreen();
+      else if(document.webkitFullscreenElement) document.webkitExitFullscreen();
+      else if(root.requestFullscreen) await root.requestFullscreen();
+      else if(root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+      else video.webkitEnterFullscreen();
+    } catch { if(video.webkitEnterFullscreen && video.readyState)video.webkitEnterFullscreen(); }
+  }
+  function destroy(){
+    if(closed)return;
+    closed = true;
+    clearTimeout(hideTimer);
+    clearTimeout(delay);
+    document.removeEventListener('fullscreenchange',updateSize);
+    document.removeEventListener('webkitfullscreenchange',updateSize);
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    root.remove();
+  }
+  function fail(){
+    if(closed)return;
+    destroy();
+    onError();
+  }
+  video.addEventListener('error',fail);
+  video.addEventListener('loadedmetadata',()=>{clearTimeout(delay);updateTime()});
+  video.addEventListener('timeupdate',updateTime);
+  video.addEventListener('durationchange',updateTime);
+  video.addEventListener('play',updatePlay);
+  video.addEventListener('pause',()=>{if(!closed)updatePlay()});
+  video.addEventListener('volumechange',updateAudio);
+  video.addEventListener('waiting',()=>root.classList.add('buffering'));
+  video.addEventListener('playing',()=>{root.classList.remove('buffering');wake()});
+  toggle.addEventListener('click',switchPlay);
+  video.addEventListener('click',()=>{
+    if(root.classList.contains('idle'))wake();
+    else switchPlay();
+  });
+  audio.addEventListener('click',()=>{video.muted=!video.muted;updateAudio()});
+  size.hidden=!(root.requestFullscreen || root.webkitRequestFullscreen || video.webkitEnterFullscreen);
+  size.addEventListener('click',fullscreen);
+  document.addEventListener('fullscreenchange',updateSize);
+  document.addEventListener('webkitfullscreenchange',updateSize);
+  bar.addEventListener('pointerdown',()=>{scrubbing=true;wake()});
+  bar.addEventListener('input',()=>{
+    if(!scrubbing)video.currentTime=Number(bar.value);
+    updateTime();
+    wake();
+  });
+  function commitSeek(){
+    if(!scrubbing)return;
+    scrubbing=false;
+    if(!bar.disabled)video.currentTime=Number(bar.value);
+    wake();
+  }
+  for(const name of ['change','pointerup','pointercancel','lostpointercapture'])bar.addEventListener(name,commitSeek);
+  root.addEventListener('pointermove',wake);
+  controls.addEventListener('focusin',wake);
+  root.addEventListener('keydown',event=>{
+    if(event.altKey || event.ctrlKey || event.metaKey)return;
+    if(event.key.toLowerCase()==='m')audio.click();
+    else if(event.key.toLowerCase()==='f')size.click();
+    else if(event.key.toLowerCase()==='k')switchPlay();
+    else return;
+    event.preventDefault();
+  });
+  updatePlay(); updateAudio(); updateSize(); updateTime();
+  video.src = button.dataset.mediaSrc;
+  delay = setTimeout(()=>{if(!video.readyState)fail()},16000);
+  start();
+  return destroy;
+}
+
+// The embedded Drive player remains available if a web copy cannot play.
 function makeFrame(button) {
   const frame = document.createElement('iframe');
   frame.title = button.dataset.filmTitle + ' — Google Drive player';
@@ -151,10 +314,14 @@ if (dialog) {
   const touchLayout = matchMedia('(max-width: 900px), (pointer: coarse)');
   let trigger = null;
   let loadTimer;
+  let disposeMovie;
+  const retry = dialog.querySelector('[data-film-retry]');
 
   function closePlayer() {
     if (!trigger) return;
     clearTimeout(loadTimer);
+    disposeMovie?.();
+    disposeMovie = null;
     screen.replaceChildren();
     if (nativeModal && dialog.open) dialog.close();
     else dialog.removeAttribute('open');
@@ -164,6 +331,17 @@ if (dialog) {
   }
 
   function loadPlayer() {
+    disposeMovie?.();
+    clearTimeout(loadTimer);
+    message.textContent = '';
+    retry.hidden = true;
+    fallback.hidden = true;
+    disposeMovie = mountMovie(screen,trigger,driveFallback);
+  }
+
+  function driveFallback() {
+    retry.hidden = false;
+    fallback.hidden = false;
     clearTimeout(loadTimer);
     message.textContent = 'Loading player…';
     const frame = makeFrame(trigger);
@@ -198,13 +376,15 @@ if (dialog) {
       if (trigger) return;
       const inline = button.closest('.inline-film');
       if (inline && !touchLayout.matches) {
-        const frame = makeFrame(button);
-        frame.className = 'drive-player';
-        frame.style.setProperty('--ratio', button.dataset.filmRatio);
-        inline.replaceChildren(frame);
-        frame.focus({preventScroll:true});
+        mountMovie(inline,button,()=>{
+          const frame = makeFrame(button);
+          frame.className = 'drive-player';
+          frame.style.setProperty('--ratio', button.dataset.filmRatio);
+          inline.replaceChildren(frame);
+        });
         return;
       }
+      document.querySelectorAll('.inline-film video').forEach(video=>video.pause());
       trigger = button;
       title.textContent = button.dataset.filmTitle;
       fallback.href = button.dataset.embedSrc.replace(/\/preview$/, '/view');
