@@ -1,26 +1,29 @@
 export const chapters = [
-  { id: 'landing', label: 'INTRO' },
-  { id: 'work', label: 'WORK' },
-  { id: 'contact', label: 'CONTACT' }
+  { id: 'landing', label: 'Intro' },
+  { id: 'work', label: 'Work' },
+  { id: 'short-form', label: 'Short form' },
+  { id: 'long-form', label: 'Long form' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' }
 ];
+
+export function sequenceMarkup({ home, active, url }) {
+  const current = home ? 'landing' : active || 'work';
+  const dest = id => home && !id.endsWith('-form') ? '#'+id : id==='landing' ? url('') : url(id+'/');
+  const links=chapters.map(({id,label},i)=>`<a href="${dest(id)}" data-key="${id}"${id===current?' aria-current="'+(home?'location':'page')+'"':''}><span>0${i+1}</span>${label}</a>`).join('');
+  const mobileLinks=chapters.filter(c=>['landing','work','contact'].includes(c.id)).map(({id,label})=>`<a href="${home?'':url('')}#${id}" data-sequence-link="${id}">${label}</a>`).join('');
+  return `<nav class="sequence" data-rail data-home="${home}" data-current="${current}" aria-label="Portfolio navigation">
+    <div class="seq-title">A / The Sequence</div>
+    <div class="seq-status"><span>Scroll</span><strong data-percent>000%</strong></div>
+    <div class="seq-links">${links}</div>
+    <div class="seq-end" aria-hidden="true"><span>01</span><i></i><span>Out / 06</span></div>
+  </nav>
+  <nav class="section-navigation" aria-label="Mobile section navigation">${mobileLinks}</nav>`;
+}
 
 export function scrollMeterMarkup() {
   return '<div class="scroll-meter" data-scroll-meter role="progressbar" aria-label="Page scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="scroll-meter-track" aria-hidden="true"><span class="scroll-meter-thumb"></span></span><span class="scroll-meter-value" data-scroll-progress aria-hidden="true">000%</span></div>';
 }
-
-export function sequenceMarkup({ home, active, url }) {
-  const current = home || active === 'about' ? 'landing' : active === 'contact' ? 'contact' : 'work';
-  const initial = chapters.findIndex(c => c.id === current);
-  const dest = id => home ? '#' + id : url('') + '#' + id;
-  const link = (k, slot) => {
-    const c = chapters[(initial + k + 3) % 3];
-    return `<a class="rail-link" href="${dest(c.id)}" data-key="${c.id}" data-rail-part="${k}" style="--slot:${slot}"${k === 0 ? ' aria-current="location"' : ''}><span>${c.label}</span></a>`;
-  };
-  const mobileLinks = chapters.map(c => `<a href="${dest(c.id)}" data-sequence-link="${c.id}"${c.id === current ? ` aria-current="${home ? 'location' : 'page'}"` : ''}>${c.label}</a>`).join('');
-  return `<nav class="rail" aria-label="Section navigation" data-rail data-current="${current}" data-home="${home}" data-open="idle"><span class="rail-surface" aria-hidden="true"></span>${link(0,0)}${link(1,1)}${link(2,-1)}</nav>
-    <nav class="section-navigation" aria-label="Mobile section navigation" data-sequence data-sequence-variant="mobile" data-sequence-mode="${home ? 'sections' : 'pages'}">${mobileLinks}</nav>`;
-}
-
 
 export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,origin}) {
   const live=projects.filter(p=>p.status==='published');
@@ -68,7 +71,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   }
   function contact(full=false){
     const tag=full?'h1':'h2';
-    return `<section id="contact" class="contact wrap ${full?'standalone':''}"><p class="kicker">03 / Contact</p><${tag}>Have a story?</${tag}><p class="pending">Contact details coming soon</p><div class="contact-foot"><span>${e(site.location)}</span>${full?link(url('work/'),'Explore work'):link(url('contact/'),'Contact')}${link(url('about/'),'About')}</div></section>`;
+    return `<section id="contact" class="contact wrap ${full?'standalone':''}"><p class="kicker">06 / Contact</p><${tag}>Have a story?</${tag}><p class="pending">Contact details coming soon</p><div class="contact-foot"><span>${e(site.location)}</span>${full?link(url('work/'),'Explore work'):link(url('contact/'),'Contact')}${link(url('about/'),'About')}</div></section>`;
   }
   function history(title,items){
     return items?.length?`<section class="case-text"><h2 class="kicker">${e(title)}</h2><dl>${items.map(i=>`<div><dt>${e(i.year||'')}</dt><dd>${e(i.title)}. ${e(i.description||'')}</dd></div>`).join('')}</dl></section>`:'';
