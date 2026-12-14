@@ -138,7 +138,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     const lead=selected[0], pair=selected.slice(1);
     return `<section class="work wrap" id="work" aria-labelledby="work-title"><div class="section-title"><div><p class="kicker">02 / Portfolio</p><h2 id="work-title">Selected work<span class="period">.</span></h2></div>${link(url('work/'),'Full archive')}</div>
     ${lead?`<div class="lead-project">${projectCard(lead,0)}</div>`:''}${pair.length?`<div class="project-pair">${pair.map((p,i)=>projectCard(p,i+1)).join('')}</div>`:''}
-    <div class="format-links"><span class="kicker">Browse by format</span>${link('#short-form','Short form')}${link('#long-form','Long form')}</div></section>`;
+</section>`;
   }
   function formatSection(type,slugs){
     const id=type.toLowerCase().replace(' ','-');
@@ -148,18 +148,16 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
       if(!film)throw Error(`Missing ${type} selection: ${slug}`);
       return film;
     });
+    const more=films.filter(p=>!picks.includes(p));
     return `<section class="format-selection wrap" id="${id}" aria-labelledby="${id}-title">
       <div class="section-title">
         <div><p class="kicker">${type==='Short Form'?'03':'04'} / Portfolio</p><h2 id="${id}-title">${type}<span class="period">.</span></h2></div>
-        ${link(url(id+'/'),`View all ${films.length} projects`)}
       </div>
-      <div class="format-grid">${picks.map(p=>`<article>
-        ${launch(p,'project-link',cover(p))}
-        <a class="format-caption" href="${projectUrl(p)}">
-          <p class="kicker">${e(p.kind)}</p>
-          <h3>${e(p.title)}</h3>${arrow}
-        </a>
-      </article>`).join('')}</div>
+      <div class="format-grid">${picks.map(projectCard).join('')}</div>
+      ${more.length?`<details class="more-films">
+        <summary class="text-link"><span>Show all ${films.length} ${e(type)} projects</span><span>Show fewer projects</span></summary>
+        <div class="format-grid">${more.map((p,i)=>projectCard(p,picks.length+i)).join('')}</div>
+      </details>`:''}
     </section>`;
   }
   function labelsFor(p){

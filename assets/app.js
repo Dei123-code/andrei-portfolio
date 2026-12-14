@@ -16,6 +16,10 @@ const projectCards = [...document.querySelectorAll('[data-project]')];
 const filterStatus = document.querySelector('[data-filter-status]');
 const filterEmpty = document.querySelector('[data-filter-empty]');
 const tags = new Map(projectCards.map(card => [card, JSON.parse(card.dataset.tags || '[]')]));
+const archiveFormats = {work:'All','short-form':'Short Form','long-form':'Long Form'};
+const archiveNav = filterButtons.length
+  ? [...document.querySelectorAll('nav a[data-key]')].filter(a => Object.hasOwn(archiveFormats, a.dataset.key))
+  : [];
 function applyFilter(value, updateUrl = false) {
   const chosen = filterButtons.some(button => button.dataset.filter === value) ? value : 'All';
   const animateGrid = updateUrl && !reducedMotion.matches && !document.hidden;
@@ -29,6 +33,14 @@ function applyFilter(value, updateUrl = false) {
     else card.querySelectorAll('video').forEach(stopVideo);
   }
   for (const button of filterButtons) button.setAttribute('aria-pressed', String(button.dataset.filter === chosen));
+  if (archiveNav.length) {
+    const current = chosen === 'Short Form' ? 'short-form' : chosen === 'Long Form' ? 'long-form' : 'work';
+    document.querySelector('[data-rail]').dataset.current = current;
+    for (const link of archiveNav) {
+      if (link.dataset.key === current) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
   if (filterStatus) filterStatus.textContent = `${total} ${total === 1 ? 'entry' : 'entries'}${chosen === 'All' ? '' : ` / ${chosen}`}`;
   if (filterEmpty) filterEmpty.hidden = total > 0;
   if (animateGrid) {
@@ -56,6 +68,19 @@ function applyFilter(value, updateUrl = false) {
   }
 }
 filterButtons.forEach(button => button.addEventListener('click', () => applyFilter(button.dataset.filter, true)));
+// Inside Work, both navigation menus select the existing archive filters in place.
+for (const link of archiveNav) {
+  const format = archiveFormats[link.dataset.key];
+  const target = new URL(location.pathname, location.href);
+  if (format !== 'All') target.searchParams.set('filter',format);
+  link.href = target.href;
+  link.addEventListener('click', event => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    applyFilter(format, true);
+    document.querySelector('.index-filters').scrollIntoView({block:'start'});
+  });
+}
 if (filterButtons.length) {
   applyFilter(new URL(location.href).searchParams.get('filter') || 'All');
   addEventListener('popstate', () => applyFilter(new URL(location.href).searchParams.get('filter') || 'All'));
