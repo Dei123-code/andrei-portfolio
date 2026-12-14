@@ -4,6 +4,18 @@ import {dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 const site={name:'Alexe Andrei',roles:['Filmmaker','Editor','Cinematographer'],location:'Bucharest, Romania',copyrightYear:2026,bio:'I believe cinematography is one of the most complex and complete forms of expression. I love taking ideas further, exploring their depth, and finding the strongest way to bring them to life.',
   editing:'Editing is at the center of my work. I also develop concepts, shoot, and carry a project through to its final frame.',positioning:'From concept to final frame.',services:['Editing','Concept development','Filming & cinematography','Short-form content','Documentary','Events & social campaigns']};
+site.contact={
+  phone:'0746 974 695',
+  email:'andrewhasavision@gmail.com',
+  instagram:'dei._.123'
+};
+const {phone,email,instagram}=site.contact;
+site.contact.links={
+  phone:'tel:+40'+phone.replace(/\s/g,'').slice(1),
+  email:'mailto:'+email,
+  instagram:'https://www.instagram.com/'+instagram+'/'
+};
+const contactLinks=new Set(Object.values(site.contact.links));
 const filters=["Editing","Cinematography","Documentary","Commercial","Short Form","Long Form"];
 const records=JSON.parse(await readFile('projects.json','utf8'));
 const ids=new Set();
@@ -26,7 +38,10 @@ const pages=edition({site,projects,filters,url,a,e});
 await cp('assets','public/assets',{recursive:true});
 for(const {route,html} of pages){
  const file='public/'+route+(route.endsWith('.html')?'':'index.html');
- if(/mailto:|@|<video|undefined/i.test(html))throw Error(file);
+ if(/<video|undefined|contact details coming soon/i.test(html))throw Error(file);
+ if(route==='' || route==='contact/'){
+   for(const href of contactLinks)if(!html.includes('href="'+href+'"'))throw Error('Missing contact link in '+file);
+ }
  for (const [,src,id] of html.matchAll(/data-media-src="([^"]+)" data-embed-src="https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/preview"/g)){
    const film=projects.find(p=>p.driveId===id);
    if(!film || src!==url('media/'+film.slug+'.mp4'))throw Error('Mismatched playback file');
@@ -39,6 +54,7 @@ for(const {route,html} of pages){
 }
 let count=0;
 for(const {html} of pages)for(const [,target] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
+ if(contactLinks.has(target)){count++;continue;}
  if(target.startsWith('https://')){
    const match=target.match(/^https:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)\/(preview|view)$/);
    if(!match||!ids.has(match[1]))throw Error('Invalid Drive target');

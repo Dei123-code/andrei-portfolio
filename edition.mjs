@@ -100,7 +100,19 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   }
   function contact(full=false){
     const tag=full?'h1':'h2';
-    return `<section id="contact" class="contact wrap ${full?'standalone':''}"><p class="kicker">06 / Contact</p><${tag}>Have a story?</${tag}><p class="pending">Contact details coming soon</p><div class="contact-foot"><span>${e(site.location)}</span>${full?link(url('work/'),'Explore work'):link(url('contact/'),'Contact')}${link(url('about/'),'About')}</div></section>`;
+    const {phone,email,instagram,links}=site.contact;
+    return `<section id="contact" class="contact wrap ${full?'standalone':''}">
+      <p class="kicker">06 / Contact</p><${tag}>Have a story?</${tag}>
+      <address class="contact-list">
+        <a href="${e(links.phone)}"><span class="kicker">Phone</span><span>${e(phone)}</span>${arrow}</a>
+        <a href="${e(links.email)}"><span class="kicker">Email</span><span>${e(email)}</span>${arrow}</a>
+        <a href="${e(links.instagram)}" target="_blank" rel="noopener noreferrer"><span class="kicker">Instagram</span><span>@${e(instagram)}</span>${arrow}</a>
+      </address>
+      <div class="contact-foot"><span>${e(site.location)}</span>
+        <a class="text-link contact-cta" href="${e(links.email)}">Email me ${arrow}</a>
+        ${full?link(url('work/'),'Explore work'):''}${link(url('about/'),'About')}
+      </div>
+    </section>`;
   }
   function history(title,items){
     return items?.length?`<section class="case-text"><h2 class="kicker">${e(title)}</h2><dl>${items.map(i=>`<div><dt>${e(i.year||'')}</dt><dd>${e(i.title)}. ${e(i.description||'')}</dd></div>`).join('')}</dl></section>`:'';
