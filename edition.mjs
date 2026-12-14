@@ -8,7 +8,7 @@ export const chapters = [
 ];
 
 function destination(id, home, url) {
-  if(home && !id.endsWith('-form'))return '#'+id;
+  if(home)return '#'+id;
   return id==='landing'?url(''):url(id+'/');
 }
 
@@ -138,7 +138,29 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     const lead=selected[0], pair=selected.slice(1);
     return `<section class="work wrap" id="work" aria-labelledby="work-title"><div class="section-title"><div><p class="kicker">02 / Portfolio</p><h2 id="work-title">Selected work<span class="period">.</span></h2></div>${link(url('work/'),'Full archive')}</div>
     ${lead?`<div class="lead-project">${projectCard(lead,0)}</div>`:''}${pair.length?`<div class="project-pair">${pair.map((p,i)=>projectCard(p,i+1)).join('')}</div>`:''}
-    <div class="format-links"><span class="kicker">Browse by format</span>${link(url('short-form/'),'Short form')}${link(url('long-form/'),'Long form')}</div></section>`;
+    <div class="format-links"><span class="kicker">Browse by format</span>${link('#short-form','Short form')}${link('#long-form','Long form')}</div></section>`;
+  }
+  function formatSection(type,slugs){
+    const id=type.toLowerCase().replace(' ','-');
+    const films=live.filter(p=>p.format===type);
+    const picks=slugs.map(slug=>{
+      const film=films.find(p=>p.slug===slug);
+      if(!film)throw Error(`Missing ${type} selection: ${slug}`);
+      return film;
+    });
+    return `<section class="format-selection wrap" id="${id}" aria-labelledby="${id}-title">
+      <div class="section-title">
+        <div><p class="kicker">${type==='Short Form'?'03':'04'} / Portfolio</p><h2 id="${id}-title">${type}<span class="period">.</span></h2></div>
+        ${link(url(id+'/'),`View all ${films.length} projects`)}
+      </div>
+      <div class="format-grid">${picks.map(p=>`<article>
+        ${launch(p,'project-link',cover(p))}
+        <a class="format-caption" href="${projectUrl(p)}">
+          <p class="kicker">${e(p.kind)}</p>
+          <h3>${e(p.title)}</h3>${arrow}
+        </a>
+      </article>`).join('')}</div>
+    </section>`;
   }
   function labelsFor(p){
     const labels=new Set(p.tags);
@@ -196,7 +218,10 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
       <div class="next-project"><span class="kicker">Next project</span>${link(projectUrl(next),e(next.title))}</div></article>`;
   }
   const description='Alexe Andrei is a filmmaker, editor and cinematographer based in Bucharest, Romania. From concept to final frame.';
-  const home=hero()+`<section class="statement wrap"><p class="kicker">01 / Practice</p><p>${e(site.positioning)}</p></section>`+work()+about()+contact();
+  const home=hero()+`<section class="statement wrap"><p class="kicker">01 / Practice</p><p>${e(site.positioning)}</p></section>`+work()
+    +formatSection('Short Form',['project-14','project-17','project-11','project-20'])
+    +formatSection('Long Form',['project-07','project-02','project-03','project-04'])
+    +about()+contact();
   const pages=[
     ['', '', '',description,home],
     ['work/','work','Work','The editing and cinematography archive of Alexe Andrei.',archive()],
