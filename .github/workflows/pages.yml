@@ -1,4 +1,4 @@
-name: Publish portfolio skeleton
+name: Publish portfolio
 on:
   push:
     branches: [main]
@@ -11,7 +11,49 @@ concurrency:
   group: portfolio-pages
   cancel-in-progress: false
 jobs:
+  media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: 1
+            films: "1 2 3"
+          - group: 2
+            films: "4 5 6"
+          - group: 3
+            films: "7 8"
+          - group: 4
+            films: "9"
+          - group: 5
+            films: "10 11 12 13 14 15 16"
+          - group: 6
+            films: "17 18 19 20 21"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /projects.json
+            /prepare-media.py
+      - id: video
+        uses: actions/cache@v4
+        with:
+          path: media
+          key: films-v1-${{ matrix.group }}-${{ hashFiles('projects.json', 'prepare-media.py') }}
+      - name: Encode public portfolio films
+        if: steps.video.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends ffmpeg
+          python3 -m pip install -q gdown==5.2.0
+          python3 prepare-media.py ${{ matrix.films }}
   build:
+    needs: media
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -22,6 +64,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /build.mjs
+            /prepare-media.py
             /edition.mjs
             /projects.json
             /assets/*.css
@@ -31,7 +74,43 @@ jobs:
             /assets/stills/*.webp
             /assets/SpaceGrotesk.woff
             /assets/SpaceGrotesk-license.txt
-      - run: node build.mjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: media
+          key: films-v1-1-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: media
+          key: films-v1-2-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: media
+          key: films-v1-3-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: media
+          key: films-v1-4-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: media
+          key: films-v1-5-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        with:
+          path: media
+          key: films-v1-6-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          fail-on-cache-miss: true
+      - name: Validate playback copies and build
+        run: |
+          test "$(find media -name '*.mp4' | wc -l)" -eq 21
+          du -sh media
+          node build.mjs
+          mv media public/media
+          test "$(du -sb public | cut -f1)" -lt 980000000
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
