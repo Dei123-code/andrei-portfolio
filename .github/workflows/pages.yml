@@ -9,7 +9,7 @@ permissions:
   id-token: write
 concurrency:
   group: portfolio-pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   media:
     runs-on: ubuntu-latest
@@ -51,6 +51,10 @@ jobs:
           sudo apt-get -qq update
           sudo apt-get -qq install -y --no-install-recommends ffmpeg
           python3 -m pip install -q gdown==5.2.0
+          # Retry stalled transfers before the six-minute cap for large originals.
+          export CURL_HOME="$RUNNER_TEMP/film-transfer"
+          mkdir -p "$CURL_HOME"
+          printf '%s\n' 'connect-timeout = 20' 'speed-limit = 8192' 'speed-time = 40' > "$CURL_HOME/.curlrc"
           python3 prepare-media.py ${{ matrix.films }}
   build:
     needs: media
