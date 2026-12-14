@@ -22,3 +22,12 @@ a:hover .placeholder{color:#fff;background:#282825}
 .about .placeholder{--ratio:4/5}
 .mark{font:bold 20px Arial;letter-spacing:-.08em}
 .contact .pending{font:12px monospace;color:#aaa69e;letter-spacing:.1em;text-transform:uppercase;margin:2rem 0}
+.about figure{overflow:hidden;aspect-ratio:780/986;background:#020202}
+.about figure img{width:101.42%;max-width:none;height:auto}
+.about .bio{font-size:clamp(1.25rem,1.9vw,2.1rem);line-height:1.32;max-width:34ch;text-wrap:pretty}
+.about .bio-editing{font:400 clamp(1.02rem,1.25vw,1.4rem)/1.52 var(--body);color:#c0beb9;max-width:45ch;letter-spacing:-.015em;text-wrap:pretty}
+.about .text-link{margin-top:2rem}
+.about.standalone{padding-block:clamp(3rem,6vw,7rem)}
+.about-services{border-top:1px solid var(--line);padding-block:3rem var(--gap)}
+.about-services h2{font-size:.75rem;line-height:1.5;letter-spacing:.065em;margin-bottom:1.25rem}
+@media(max-width:760px){.about{grid-template-columns:1fr;gap:2.1rem}.about figure{width:min(82%,23rem)}.about .bio{margin-block:1.25rem}.about .text-link{margin-top:1.5rem}}

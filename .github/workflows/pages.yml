@@ -26,6 +26,8 @@ jobs:
             /edition.mjs
             /assets/*.css
             /assets/*.js
+            /assets/aa-symbol.svg
+            /assets/portrait.jpeg
       - run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

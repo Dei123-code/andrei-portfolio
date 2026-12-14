@@ -34,7 +34,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   const img=s=>`<span class="placeholder" style="--ratio:${s.width}/${s.height}">${s.width>s.height?'16 : 9':'9 : 16'}</span>`;
   const arrow=`<span class="arrow" aria-hidden="true">↗</span>`;
   const link=(path,label)=>`<a class="text-link" href="${path}">${label} ${arrow}</a>`;
-  const logo='<span class="mark">A/A</span>';
+  const logo=`<img src="${a('aa-symbol.svg')}" width="805" height="690" alt="">`;
   const mail=url('contact/');
   const para=s=>String(s).split(/\n\s*\n/).map(t=>`<p>${e(t)}</p>`).join('');
   const shell=(title,description,route,active,body,draft=false)=>{
@@ -42,7 +42,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0a">
     <title>${e(full)}</title><meta name="description" content="${e(description)}"><meta name="robots" content="${site.allowIndexing&&!draft?'index,follow':'noindex,nofollow'}">
     <meta property="og:type" content="website"><meta property="og:site_name" content="Alexe Andrei"><meta property="og:title" content="${e(full)}"><meta property="og:description" content="${e(description)}">
-    <link rel="stylesheet" href="${a('styles.css')}"><link rel="stylesheet" href="${a('cinema.css')}"><script src="${a('app.js')}" defer></script><script src="${a('cinema.js')}" defer></script></head>
+    <link rel="icon" href="${a('aa-symbol.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${a('styles.css')}"><link rel="stylesheet" href="${a('cinema.css')}"><script src="${a('app.js')}" defer></script><script src="${a('cinema.js')}" defer></script></head>
     <body class="has-responsive-navigation" data-page="${e(active||'home')}"><a class="skip-link" href="#main-content">Skip to content</a>
     <header class="mast" id="top"><a class="brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><div class="mast-inner"><span class="mast-title">Film &amp; Editing</span><a class="mast-email" href="${mail}">Get in touch ${arrow}</a></div></header>
     ${sequenceMarkup({home:route==='',active,url})}<main id="main-content" tabindex="-1">${body}</main>
@@ -75,7 +75,17 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   }
   function about(full=false){
     const tag=full?'h1':'h2';
-    return `<section class="about wrap ${full?'standalone':''}" id="about"><figure><span class="placeholder">Portrait</span></figure><div><p class="kicker">About the filmmaker</p><${tag}>I’m Andrei.</${tag}><p class="bio">${e(site.bio)}</p>${full?`<p>${e(site.positioning)}</p>${site.longBio?para(site.longBio):''}<h2 class="kicker about-label">What I do</h2><ul class="services">${site.services.map(s=>`<li>${e(s)}</li>`).join('')}</ul>`:link(url('about/'),'More about me')}</div></section>`;
+    return `<section class="about wrap ${full?'standalone':''}" id="about" aria-labelledby="about-title">
+      <figure><img src="${a('portrait.jpeg')}" width="791" height="994" alt="Black-and-white portrait of Alexe Andrei" decoding="async" loading="${full?'eager':'lazy'}"></figure>
+      <div class="about-copy">
+        <p class="kicker">About the filmmaker</p>
+        <${tag} id="about-title">I’m Andrei.</${tag}>
+        <p class="bio">${e(site.bio)}</p>
+        <p class="bio-editing">${e(site.editing)}</p>
+        ${full?link(url('work/'),'Explore work'):link(url('about/'),'More about me')}
+      </div>
+    </section>
+    ${full?`<section class="wrap about-services"><h2 class="kicker">What I do</h2><ul class="services">${site.services.map(s=>`<li>${e(s)}</li>`).join('')}</ul></section>`:''}`;
   }
   function work(){
     const lead=selected[0], pair=selected.slice(1);
