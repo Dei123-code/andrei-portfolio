@@ -96,3 +96,18 @@ html.film-open { overflow:hidden; }
 @media(min-width:901px) and (max-width:1800px){.about.wrap{width:min(calc(100% - var(--gutter) - var(--edge)),93rem);margin-inline:auto;margin-left:max(var(--gutter),calc((100% - 93rem)/2 + 3rem))}}
 @media(min-width:901px) and (max-width:1150px){.about.wrap{gap:4vw;grid-template-columns:34% 1fr}.about #about-title{font-size:4rem}.about-info{gap:1rem}.hero h1{font-size:clamp(4rem,7.3vw,5.25rem)}}
 @media(min-width:901px) and (max-height:570px){.sequence{top:78px;transform:none;max-height:calc(100svh - 90px)}.seq-links a{height:34px}}
+
+/* The desktop mast and the sequence share destinations and active state. */
+.top-nav{display:none}
+@media(min-width:901px){
+  html{scroll-padding-top:5.25rem}
+  .mast{position:sticky;top:0;z-index:95;height:5.25rem;background:linear-gradient(to bottom,#0a0a0a 0%,rgba(10,10,10,.94) 56%,rgba(10,10,10,.75) 80%,transparent);pointer-events:none}
+  .mast .brand{position:absolute;top:50%;transform:translateY(-50%);pointer-events:auto}
+  .mast-inner{justify-content:flex-end}
+  .mast-title,.mast-email{display:none}
+  .top-nav{display:flex;align-items:center;gap:clamp(1.15rem,1.65vw,1.65rem);pointer-events:auto}
+  .top-nav a{position:relative;display:inline-flex;min-height:44px;align-items:center;text-transform:uppercase;letter-spacing:.115em;color:#c4c0ba;font:500 .69rem/1 var(--body);transition:color .18s ease}
+  .top-nav a::after{content:'';position:absolute;inset:auto .115em 8px 0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+  .top-nav a:hover,.top-nav a:focus-visible,.top-nav a[aria-current]{color:var(--fg)}
+  .top-nav a:is(:hover,:focus-visible,[aria-current])::after{transform:scaleX(1)}
+}

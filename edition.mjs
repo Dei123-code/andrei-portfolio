@@ -7,9 +7,23 @@ export const chapters = [
   { id: 'contact', label: 'Contact' }
 ];
 
+function destination(id, home, url) {
+  if(home && !id.endsWith('-form'))return '#'+id;
+  return id==='landing'?url(''):url(id+'/');
+}
+
+function topNavigation(home, active, url) {
+  const links=chapters.slice(1).map(({id,label})=>{
+    const current=id===active?' aria-current="page"':'';
+    const name=label.replace(' form','');
+    return `<a href="${destination(id,home,url)}" data-key="${id}"${current}>${name}</a>`;
+  });
+  return `<nav class="top-nav" aria-label="Main navigation">${links.join('')}</nav>`;
+}
+
 export function sequenceMarkup({ home, active, url }) {
   const current = home ? 'landing' : active || 'work';
-  const dest = id => home && !id.endsWith('-form') ? '#'+id : id==='landing' ? url('') : url(id+'/');
+  const dest = id => destination(id,home,url);
   const links=chapters.map(({id,label},i)=>`<a href="${dest(id)}" data-key="${id}"${id===current?' aria-current="'+(home?'location':'page')+'"':''}><span>0${i+1}</span>${label}</a>`).join('');
   const mobileLinks=chapters.filter(c=>['landing','work','contact'].includes(c.id)).map(({id,label})=>`<a href="${home?'':url('')}#${id}" data-sequence-link="${id}">${label}</a>`).join('');
   return `<nav class="sequence" data-rail data-home="${home}" data-current="${current}" aria-label="Portfolio navigation">
@@ -46,8 +60,8 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     <title>${e(full)}</title><meta name="description" content="${e(description)}"><meta name="robots" content="${site.allowIndexing&&!draft?'index,follow':'noindex,nofollow'}">
     <meta property="og:type" content="website"><meta property="og:site_name" content="Alexe Andrei"><meta property="og:title" content="${e(full)}"><meta property="og:description" content="${e(description)}">
     <link rel="icon" href="${a('aa-symbol.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${a('styles.css')}"><link rel="stylesheet" href="${a('cinema.css')}"><script src="${a('app.js')}" defer></script><script src="${a('cinema.js')}" defer></script></head>
-    <body class="has-responsive-navigation" data-page="${e(active||'home')}"><a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="mast" id="top"><a class="brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><div class="mast-inner"><span class="mast-title">Film &amp; Editing</span><a class="mast-email" href="${mail}">Get in touch ${arrow}</a></div></header>
+    <body id="top" class="has-responsive-navigation" data-page="${e(active||'home')}"><a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="mast"><a class="brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><div class="mast-inner"><span class="mast-title">Film &amp; Editing</span><a class="mast-email" href="${mail}">Get in touch ${arrow}</a>${topNavigation(route==='',active,url)}</div></header>
     ${sequenceMarkup({home:route==='',active,url})}<main id="main-content" tabindex="-1">${body}</main>
     <footer class="site-footer wrap"><a class="footer-brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><span>© ${e(site.copyrightYear)} Alexe Andrei</span><a href="#top">Back to top ↑</a></footer>
     ${scrollMeterMarkup()}<div class="page-shutter" aria-hidden="true"><span class="shutter-panel shutter-top"></span><span class="shutter-panel shutter-bottom"></span><span class="shutter-center">${logo}</span></div><p class="sr-only" role="status" data-global-status></p></body></html>`;

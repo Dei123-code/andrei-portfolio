@@ -5,6 +5,7 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const home=rail.dataset.home==='true';
   const links=[...rail.querySelectorAll('a[data-key]')];
+  const topLinks=[...document.querySelectorAll('.top-nav a[data-key]')];
   const mobile=[...document.querySelectorAll('[data-sequence-link]')];
   const sections=home?links.map(a=>document.getElementById(a.dataset.key)).filter(Boolean):[];
   const meter=document.querySelector('[data-scroll-meter]');
@@ -30,7 +31,7 @@
     if(key===prev)return;
     prev=key;rail.dataset.current=key;
     const mobileKey=key.endsWith('-form')?'work':key==='about'?(home?'work':'landing'):key;
-    for(const a of [...links,...mobile]){
+    for(const a of [...links,...topLinks,...mobile]){
       if(a.dataset.key===key||a.dataset.sequenceLink===mobileKey)a.setAttribute('aria-current',home?'location':'page');
       else a.removeAttribute('aria-current');
     }
