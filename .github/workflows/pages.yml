@@ -1,8 +1,15 @@
-name: Publish landing page
-on: [push, workflow_dispatch]
+name: Publish portfolio skeleton
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
+  contents: read
   pages: write
   id-token: write
+concurrency:
+  group: portfolio-pages
+  cancel-in-progress: false
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -10,16 +17,16 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - name: Create standalone introduction
-        run: |
-          mkdir public
-          cat > public/index.html <<'HTML'
-          <!doctype html>
-          <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Alexe Andrei — Film &amp; Editing</title>
-          <style>
-          *{box-sizing:border-box}body{margin:0;background:#0a0a0a;color:#f1eee7;min-height:100svh;padding:5vh 6vw;display:flex;flex-direction:column;justify-content:space-between;font:12px monospace;text-transform:uppercase;letter-spacing:.1em}header,footer{display:flex;justify-content:space-between;align-items:center;gap:12px}header b{font:700 26px Arial;letter-spacing:-.08em}h1{font:600 min(24vw,30vh)/.82 Arial;letter-spacing:-.085em;text-transform:none;margin:6vh 0 4vh -.045em}p{font:clamp(14px,2vw,24px)/1.6 Arial;letter-spacing:-.02em;text-transform:none}footer{border-top:1px solid #35342f;padding-top:22px;color:#aaa69e;font-size:10px}i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f1eee7;margin-right:8px}
-          </style><header><b>A/A</b>Film &amp; Editing</header><main><h1>Alexe<br>Andrei.</h1><p>Filmmaker / Editor / Cinematographer</p></main><footer><span>Bucharest, Romania</span><span><i></i>Portfolio coming soon</span></footer></html>
-          HTML
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.mjs
+            /edition.mjs
+            /assets/*.css
+            /assets/*.js
+      - run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
