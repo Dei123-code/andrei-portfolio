@@ -71,7 +71,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     const t=still(p), vert=t.height>t.width;
     return `<article class="project-entry ${vert?'portrait-format':'landscape-format'}" data-project data-tags="${e(JSON.stringify([...new Set([...p.roles,...p.categories,...p.tags,p.format])]))}"><a class="project-link" href="${projectUrl(p)}" aria-label="View project: ${e(p.title)}">
     <div class="frame" data-preview-wrap style="--ratio:${t.width}/${t.height}">${img(t)}${p.preview?`<video class="preview-video" data-src="${e(mediaUrl(p.preview))}" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>`:''}</div>
-    <div class="project-caption"><p class="kicker"><span class="index">${number(i+1)}</span>${e(kind(p))}${p.client?' · '+e(p.client):' · '+e(p.format)}${p.year?' · '+e(p.year):''}</p><h3>${e(p.title)}</h3><span class="project-enter">View project ${arrow}</span></div></a></article>`;
+    <div class="project-caption"><p class="kicker"><span class="index">${number(i+1)}</span>${labelsFor(p).map(e).join(' / ')}${p.year?' · '+e(p.year):''}</p><h3>${e(p.title)}</h3><span class="project-enter">View project ${arrow}</span></div></a></article>`;
   }
   function archiveList(items){
     return items.length?`<details class="development"><summary>In development <span>${number(items.length)}</span></summary><ul>${items.map(p=>`<li><a href="${projectUrl(p)}">${e(p.title)} <span>Project notes ${arrow}</span></a></li>`).join('')}</ul></details>`:'';
@@ -123,17 +123,48 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     ${lead?`<div class="lead-project">${projectCard(lead,0)}</div>`:''}${pair.length?`<div class="project-pair">${pair.map((p,i)=>projectCard(p,i+1)).join('')}</div>`:''}
     <div class="format-links"><span class="kicker">Browse by format</span>${link(url('short-form/'),'Short form')}${link(url('long-form/'),'Long form')}</div></section>`;
   }
+  function labelsFor(p){
+    const labels=new Set([...p.tags,...p.roles,...p.categories]);
+    return [p.format,...filters.filter(tag=>labels.has(tag)&&!tag.endsWith(' Form'))];
+  }
+  function archiveCard(p){
+    const labels=labelsFor(p);
+    const id=String(projects.indexOf(p)+1).padStart(3,'0');
+    return `<article class="film-entry" data-project data-tags="${e(JSON.stringify(labels))}">
+      <a class="film-index-link" href="${projectUrl(p)}">
+        <div class="film-slate" aria-hidden="true">
+          <div class="slate-label"><b>AA / ${id}</b><span>${e(p.format)}</span><span>Provisional</span></div>
+          <div class="slate-window"><div class="slate-art"></div><div class="slate-guides"><i></i><i></i><i></i><i></i></div><div class="slate-center"></div><span>Media to follow</span></div>
+          <div class="slate-scale">${p.width}:${p.height}<i></i><b></b></div>
+        </div>
+        <div class="film-index-caption"><h2>${e(p.title)}</h2><span>${e(p.year||'')}</span>${arrow}</div>
+        <p class="film-tags">${labels.map(e).join(' / ')}</p>
+      </a>
+    </article>`;
+  }
+  function workArchive(){
+    const buttons=['All',...filters].map(f=>`<button type="button" aria-controls="film-index" data-filter="${e(f)}" aria-pressed="${f==='All'}">${e(f)}${f==='All'?`<small>${number(live.length)}</small>`:''}</button>`).join('');
+    return `<section class="film-archive wrap" aria-labelledby="archive-title">
+      <header class="archive-intro">
+        <div><p class="kicker">02 / Film archive</p><h1 id="archive-title">Work.</h1></div>
+        <p>An archive in progress.<br>Films and project details coming soon.</p>
+      </header>
+      <div class="index-filters" aria-label="Filter projects" role="group">${buttons}</div>
+      <p class="index-count" role="status" data-filter-status aria-live="polite">${live.length} entries</p>
+      <div id="film-index">${live.map(archiveCard).join('')}</div>
+      <p class="empty-state" data-filter-empty hidden>No projects in this category yet.</p>
+    </section>`;
+  }
   function archive(type=''){
-    const list=type?live.filter(p=>p.format===type):[...selected,...live.filter(p=>!selected.includes(p))];
-    const drafts=pending.filter(p=>!type||p.format===type);
-    return `<section class="archive wrap standalone"><p class="kicker">02 / Film archive</p><h1>${e(type||'Work')}<span class="period">.</span></h1>
-    ${type?link(url('work/'),'All work'):`<div class="filter-bar" aria-label="Filter projects" role="group">${['All',...filters].map(f=>`<button type="button" data-filter="${e(f)}" aria-pressed="${f==='All'}">${e(f)}</button>`).join('')}</div><p class="archive-status kicker" role="status" data-filter-status aria-live="polite">${list.length} entries</p>`}
-    <div class="archive-grid">${list.map(projectCard).join('')}</div><p class="empty-state" data-filter-empty hidden>No projects in this category yet.</p>${archiveList(drafts)}</section>`;
+    if(!type)return workArchive();
+    const list=live.filter(p=>p.format===type);
+    return `<section class="archive wrap standalone"><p class="kicker">${type==='Short Form'?'03':'04'} / Film archive</p><h1>${e(type)}<span class="period">.</span></h1>
+    ${link(url('work/'),'All work')}<div class="archive-grid">${list.map(projectCard).join('')}</div>${archiveList(pending.filter(p=>p.format===type))}</section>`;
   }
   function project(p,index){
     const t=still(p), film=p.fullFilm;
-    const nextList=t?[...selected,...live.filter(other=>!selected.includes(other))]:projects, next=nextList[(nextList.indexOf(p)+1)%nextList.length];
-    const pairs=[['Format',kind(p)],['Running time','—'],['Year','—'],['My role',p.roles.join(' / ')],['Running time',p.duration],['Year',p.year],['Client / context',p.client||p.context]].filter(x=>x[1]);
+    const nextList=t?live:projects, next=nextList[(nextList.indexOf(p)+1)%nextList.length];
+    const pairs=[['Format',p.format],['Tags',labelsFor(p).slice(1).join(' / ')],['Running time',p.duration||'—'],['Year',p.year||'—'],['Client / context',p.client||p.context]].filter(x=>x[1]);
     const technical=Object.entries(p.technical||{}).filter(([,v])=>v);
     const rows=items=>items.map(([k,v])=>`<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('');
     const poster=t?img(t,true):'';
