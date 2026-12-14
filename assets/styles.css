@@ -111,3 +111,39 @@ a:hover .placeholder{color:#fff;background:#282825}
   .index-filters{padding:.25rem 0;gap:0 1.05rem}
   .index-filters button{font-size:.72rem}
 }
+
+/* The player is hosted by Drive. No film files are served by Pages. */
+.drive-player{width:100%;height:auto;aspect-ratio:var(--ratio);display:block;border:0;background:#111}
+[data-film-link] .slate-center{display:grid;place-items:center;min-width:42px;max-width:90px;color:#f1eee791;background:#0a0a0a70;transition:background .22s,color .22s}
+[data-film-link] .slate-center:before{display:none}
+[data-film-link] .slate-center:after{content:"";width:24%;aspect-ratio:.86;background:#f1eee7;clip-path:polygon(0 0,100% 50%,0 100%);margin-left:7%}
+[data-film-link]:is(:focus-visible,:hover) .slate-center{color:#fff;background:#0a0a0ac9}
+[data-film-link] .slate-window>span{font-size:.64rem;letter-spacing:.11em}
+.project-link .slate-window{width:100%}
+.film-index-caption h2,.project-caption h3,.film-heading h1{overflow-wrap:anywhere}
+.film-details{display:inline-flex;align-items:center;min-height:44px;font-size:.8rem}
+.film-details:hover,.film-fallback:hover,.film-index-link:hover h2{text-decoration:underline;text-underline-offset:.25em}
+.drive-case{max-width:80rem;padding-top:clamp(2rem,4vw,4.5rem)}
+.film-layout{margin-top:clamp(2rem,4vw,4rem)}
+.film-heading h1{font-size:clamp(2.4rem,5.3vw,5.7rem);margin:.9rem 0 0;max-width:24ch;line-height:1.04}
+.drive-case .case-cover{width:100%;margin:0}
+.film-story{min-width:0}
+.film-description{font:400 clamp(1.2rem,1.8vw,1.8rem)/1.4 var(--display);letter-spacing:-.03em;max-width:52ch}
+.film-story .metadata{margin:2rem 0;gap:1.5rem 2.5rem}
+.film-story .metadata dd{max-width:40ch}
+.film-wide .case-cover{margin-block:2rem 2.5rem}
+.film-wide .drive-player{max-height:76svh}
+.film-vertical{display:grid;grid-template-columns:min(38%,42svh) minmax(0,1fr);align-content:start;column-gap:clamp(2rem,6vw,7.5rem);row-gap:2rem;grid-template-areas:"player heading" "player story";grid-template-rows:auto 1fr}
+.film-vertical .case-cover{grid-area:player}
+.film-vertical .film-heading{grid-area:heading}
+.film-vertical .film-story{grid-area:story}
+.film-vertical .film-heading h1{font-size:clamp(2.4rem,4.2vw,4.8rem)}
+@media(max-width:760px){
+ .film-vertical{display:flex;flex-direction:column;gap:1.75rem}
+ .film-vertical .case-cover{width:min(100%,40svh);align-self:center}
+ .film-wide .case-cover{margin-block:1.6rem}
+ .film-heading h1{font-size:clamp(2.1rem,9vw,4rem)}
+ .film-footer .film-details,.film-footer .film-fallback{font-size:.72rem}
+ .film-story .metadata{gap:1rem 1.65rem;font-size:.95rem}
+ .film-archive .slate-window>span{font-size:.54rem}
+}

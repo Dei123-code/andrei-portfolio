@@ -141,6 +141,7 @@ if (dialog && typeof dialog.showModal === 'function') {
       document.querySelectorAll('video').forEach(stopVideo);
       title.textContent = link.dataset.filmTitle;
       fallback.href = link.href;
+      dialog.querySelector('[data-film-details]').href = link.dataset.projectUrl;
       dialog.style.setProperty('--film-ratio', link.dataset.filmRatio);
       message.textContent = 'Loading player…';
       dialog.showModal();

@@ -23,6 +23,7 @@ jobs:
           sparse-checkout: |
             /build.mjs
             /edition.mjs
+            /projects.json
             /assets/*.css
             /assets/*.js
             /assets/aa-symbol.svg

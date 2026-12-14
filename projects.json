@@ -1,0 +1,457 @@
+[
+  {
+    "slug": "project-01",
+    "title": "Graffiti, artă sau vandalism?",
+    "driveId": "1iQkydiX1ZkG9FWTlZ9u03mp9OcY9mkY7",
+    "format": "Long Form",
+    "tags": [
+      "Cinematography",
+      "Editing"
+    ],
+    "roles": [
+      "Writing",
+      "Cinematography",
+      "Editing",
+      "Post-production"
+    ],
+    "kind": "Reportage",
+    "client": null,
+    "year": null,
+    "duration": "5:48",
+    "ratio": "16:9",
+    "description": "I wrote, shot and edited this report for one of my first university assignments. I wanted to see how far I could take a single question. In the edit, I kept returning to it to decide which moments belonged in the story.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-02",
+    "title": "Andrei Talmaciu",
+    "driveId": "1v2RLte78A5bPbc3xD3dXEPoEo58UrJLk",
+    "format": "Long Form",
+    "tags": [
+      "Cinematography",
+      "Editing"
+    ],
+    "roles": [
+      "Writing",
+      "Cinematography",
+      "Editing",
+      "Post-production"
+    ],
+    "kind": "Portrait",
+    "client": null,
+    "year": null,
+    "duration": "8:59",
+    "ratio": "16:9",
+    "description": "The questions I asked Andrei gave this portrait its structure. I wrote, filmed and edited the piece, using the cut to explore how one mood gives way to another and how long to stay with each answer.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-03",
+    "title": "Cătălin Soto Expo",
+    "driveId": "1Piyba-AWTwDuZXWNv8JmeDwFf5MxsztY",
+    "format": "Long Form",
+    "tags": [
+      "Cinematography",
+      "Editing",
+      "Commercial"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing",
+      "Post-production"
+    ],
+    "kind": "Exhibition film",
+    "client": null,
+    "year": null,
+    "duration": "4:16",
+    "ratio": "16:9",
+    "description": "I planned, shot and edited this exhibition film on a Sony FX3. It was my first chance to work with all the equipment I wanted. The real challenge came in post, where I tried different ways to bring the images closer to what I had pictured before the shoot.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-04",
+    "title": "Eu Sunt Cel Ce Sunt",
+    "driveId": "1MTXped_MAdY3qgetsf5RRhTkD-SiR5fC",
+    "format": "Long Form",
+    "tags": [
+      "Cinematography",
+      "Editing"
+    ],
+    "roles": [
+      "Focus pulling",
+      "First cut",
+      "Additional colour grading",
+      "Script revisions"
+    ],
+    "kind": "Short film",
+    "client": null,
+    "year": null,
+    "duration": "5:47",
+    "ratio": "16:9",
+    "description": "On this film with my classmates, I pulled focus on set and helped refine the script. I assembled the first cut, set the pace of the film and graded part of it. Working across those roles showed me how much the edit depends on clear communication on set.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-05",
+    "title": "Graffiti, nu doar mâzgăleli",
+    "driveId": "17icJjjrDFCbAN9IYVBx3D9gdYesK3pqh",
+    "format": "Long Form",
+    "tags": [
+      "Cinematography",
+      "Editing",
+      "Documentary"
+    ],
+    "roles": [
+      "Writing",
+      "Cinematography",
+      "Editing",
+      "Post-production"
+    ],
+    "kind": "Documentary",
+    "client": null,
+    "year": null,
+    "duration": "6:19",
+    "ratio": "16:9",
+    "description": "I wrote, shot and edited this documentary for university. I gave myself room to follow my instincts, even when that meant leaving the plan behind. Looking back, I can see exactly where those choices worked and where they fell short. It remains one of the films I learned the most from.",
+    "selectionOrder": 1
+  },
+  {
+    "slug": "project-06",
+    "title": "Grivița 53",
+    "driveId": "1Z_SURMx_iJdJmmirDbvhfTEizjwWmqLW",
+    "format": "Long Form",
+    "tags": [
+      "Cinematography",
+      "Editing",
+      "Commercial"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing",
+      "Post-production"
+    ],
+    "kind": "Event film",
+    "client": "Teatrul Grivița 53",
+    "year": null,
+    "duration": "1:16",
+    "ratio": "16:9",
+    "description": "I volunteered to film and edit a fundraiser for Teatrul Grivița 53, which was raising money to finish building its theatre. This was my first project for people I had never met. It taught me to ask what the organisers needed the film to convey before I started cutting.",
+    "selectionOrder": 2
+  },
+  {
+    "slug": "project-07",
+    "title": "Salvamont Prahova",
+    "driveId": "1VpMNNsVdqTYo5PzV2QJZXVhFzdjJW5Gc",
+    "format": "Long Form",
+    "tags": [
+      "Cinematography",
+      "Editing",
+      "Commercial"
+    ],
+    "roles": [
+      "Editing",
+      "Colour grading"
+    ],
+    "kind": "Presentation film",
+    "client": "Salvamont Prahova",
+    "year": 2026,
+    "duration": "3:00",
+    "ratio": "16:9",
+    "description": "I edited and colour graded this presentation film for the Prahova mountain rescue team. The commission changed how I review my own work. I learned to step back from a cut, question the decisions that came easily and give the finishing details a second pass.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-08",
+    "title": "W Ianis — 11",
+    "driveId": "15DRAtbR-Xg7lw4xwM5ilvJWtlqiXotwM",
+    "format": "Long Form",
+    "tags": [
+      "Cinematography",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing",
+      "Post-production"
+    ],
+    "kind": "Music video",
+    "client": null,
+    "year": null,
+    "duration": "2:57",
+    "ratio": "16:9",
+    "description": "I planned, filmed and edited the music video for W Ianis’s track “11”. I had a clear idea of the finished piece going in, so I kept the structure simple and carried that idea from the shoot through the final cut.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-09",
+    "title": "The Student (Studenta)",
+    "driveId": "1H3QYXxudA_ZuasFTNz_xdWrrGBhL8n-i",
+    "format": "Long Form",
+    "tags": [
+      "Cinematography",
+      "Editing"
+    ],
+    "roles": [
+      "Location management",
+      "Crew coordination",
+      "Script revisions"
+    ],
+    "kind": "Student film",
+    "client": null,
+    "year": null,
+    "duration": "9:58",
+    "ratio": "16:9",
+    "description": "I worked with my university classmates on this production. I managed locations, helped coordinate the crew and contributed to the final revisions of the script.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-10",
+    "title": "Amurgatoriu — Short 1",
+    "driveId": "1zQHK8srrS6Y72IsB02LF9D2NzxFqPUEa",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing"
+    ],
+    "kind": "Exhibition film",
+    "client": "Obie Platon",
+    "year": 2026,
+    "duration": "0:19",
+    "ratio": "9:16",
+    "description": "I filmed and edited this first vertical cut from the opening of Obie Platon’s exhibition Amurgatoriu.",
+    "selectionOrder": 3
+  },
+  {
+    "slug": "project-11",
+    "title": "Amurgatoriu — Short 2",
+    "driveId": "18syxCBTNri1UAbJ1dHq9FKkaEkOnLQ5h",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing"
+    ],
+    "kind": "Exhibition film",
+    "client": "Obie Platon",
+    "year": 2026,
+    "duration": "0:49",
+    "ratio": "9:16",
+    "description": "The second of two short edits I made from footage I shot at Obie Platon’s Amurgatoriu exhibition.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-12",
+    "title": "Legenda Cailor — CAI 2",
+    "driveId": "1bChwhlWoxfFcLoaI8Uw_SS8pn5ATTT2K",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Editing"
+    ],
+    "kind": "Advertisement",
+    "client": "Legenda Cailor",
+    "year": null,
+    "duration": "0:30",
+    "ratio": "9:16",
+    "description": "I edited this 30-second vertical ad for Legenda Cailor.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-13",
+    "title": "Georgian Iordache Design — R 2",
+    "driveId": "13mRDJ-ootXRq1VIrXIIxEurcevS_djc1",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing"
+    ],
+    "kind": "Fashion film",
+    "client": "Georgian Iordache Design",
+    "year": null,
+    "duration": "0:11",
+    "ratio": "9:16",
+    "description": "I filmed and edited this 11-second piece for Georgian Iordache Design. It’s one of four vertical films in the series.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-14",
+    "title": "Georgian Iordache Design — R 6",
+    "driveId": "1k92ZRJZ7Hv5RXcHGqzRQc1ABKbeGBcNl",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing"
+    ],
+    "kind": "Fashion film",
+    "client": "Georgian Iordache Design",
+    "year": null,
+    "duration": "0:19",
+    "ratio": "9:16",
+    "description": "A 19-second cut from the Georgian Iordache Design series. I handled both the camerawork and the edit.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-15",
+    "title": "Georgian Iordache Design — R 7",
+    "driveId": "1XHeTh4S42QGPKfi9pD6Og0LHD97VoncP",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing"
+    ],
+    "kind": "Fashion film",
+    "client": "Georgian Iordache Design",
+    "year": null,
+    "duration": "0:21",
+    "ratio": "9:16",
+    "description": "I shot and edited this 21-second vertical film for Georgian Iordache Design.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-16",
+    "title": "Georgian Iordache Design — R 9",
+    "driveId": "1PpJK0yzQaGjvOLIrchRP7LrYH2hudJIW",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing"
+    ],
+    "kind": "Fashion film",
+    "client": "Georgian Iordache Design",
+    "year": null,
+    "duration": "0:12",
+    "ratio": "9:16",
+    "description": "The shortest cut in my series for Georgian Iordache Design. I filmed and edited it for a 12-second runtime.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-17",
+    "title": "Aventurile lui Jazz",
+    "driveId": "1L7Cy4Q4wx0Fqgi0Va4aSbpGyMeZZrwf0",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Editing"
+    ],
+    "kind": "Audiobook promo",
+    "client": "Cuvânt și Carte",
+    "year": 2026,
+    "duration": "0:39",
+    "ratio": "9:16",
+    "description": "I edited this vertical promo for Aventurile lui Jazz, a children’s audiobook from Cuvânt și Carte.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-18",
+    "title": "Cuvânt și Carte — POV",
+    "driveId": "1aoBUEVfVV7xdrFNs02C1WNa5qbHJX3pi",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing"
+    ],
+    "kind": "Book promo",
+    "client": "Cuvânt și Carte",
+    "year": null,
+    "duration": "0:59",
+    "ratio": "9:16",
+    "description": "I filmed and edited this point-of-view promo for Cuvânt și Carte, part of a series of five vertical pieces.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-19",
+    "title": "Cuvânt și Carte — Sign Sesh",
+    "driveId": "1EKIn_hP7iVjV5qPtrvNTfiyF5Uw73gIX",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing"
+    ],
+    "kind": "Book promo",
+    "client": "Cuvânt și Carte",
+    "year": null,
+    "duration": "1:04",
+    "ratio": "9:16",
+    "description": "I shot and edited this short promo for Cuvânt și Carte. At just over a minute, it’s the longest film in the series.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-20",
+    "title": "Cuvânt și Carte — V5",
+    "driveId": "1FJGbtzK_cRkeJ3mo6hcTIjUTRqkBPG4Z",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing"
+    ],
+    "kind": "Book promo",
+    "client": "Cuvânt și Carte",
+    "year": null,
+    "duration": "0:41",
+    "ratio": "9:16",
+    "description": "A 41-second vertical promo I filmed and edited for Cuvânt și Carte.",
+    "selectionOrder": null
+  },
+  {
+    "slug": "project-21",
+    "title": "Cuvânt și Carte — V6",
+    "driveId": "1K_IXNZIT5Oq9Of-zrZDUbZ_-BYc7WYQf",
+    "format": "Short Form",
+    "tags": [
+      "Commercial",
+      "Editing"
+    ],
+    "roles": [
+      "Cinematography",
+      "Editing"
+    ],
+    "kind": "Book promo",
+    "client": "Cuvânt și Carte",
+    "year": null,
+    "duration": "0:35",
+    "ratio": "9:16",
+    "description": "I handled the camerawork and editing for this 35-second promo in the Cuvânt și Carte series.",
+    "selectionOrder": null
+  }
+]

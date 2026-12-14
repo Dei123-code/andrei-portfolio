@@ -46,9 +46,6 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   const feature=live.find(p=>p.slug===site.heroProject) || selected[0] || live[0];
   const number=n=>String(n).padStart(2,'0');
   const projectUrl=p=>url('work/'+p.slug+'/');
-  const kind=p=>p.displayType||p.categories[0]||p.format;
-  const still=p=>p.thumbnail?{src:p.thumbnail,alt:p.thumbnailAlt||('Still from '+p.title),width:p.width||1600,height:p.height||900}:null;
-  const img=s=>`<span class="placeholder" style="--ratio:${s.width}/${s.height}">${s.width>s.height?'16 : 9':'9 : 16'}</span>`;
   const arrow=`<span class="arrow" aria-hidden="true">↗</span>`;
   const link=(path,label)=>`<a class="text-link" href="${path}">${label} ${arrow}</a>`;
   const logo=`<img src="${a('aa-symbol.svg')}" width="805" height="690" alt="">`;
@@ -64,24 +61,34 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     <header class="mast"><a class="brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><div class="mast-inner"><span class="mast-title">Film &amp; Editing</span><a class="mast-email" href="${mail}">Get in touch ${arrow}</a>${topNavigation(route==='',active,url)}</div></header>
     ${sequenceMarkup({home:route==='',active,url})}<main id="main-content" tabindex="-1">${body}</main>
     <footer class="site-footer wrap"><a class="footer-brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><span>© ${e(site.copyrightYear)} Alexe Andrei</span><a href="#top">Back to top ↑</a></footer>
-    ${scrollMeterMarkup()}<div class="page-shutter" aria-hidden="true"><span class="shutter-panel shutter-top"></span><span class="shutter-panel shutter-bottom"></span><span class="shutter-center">${logo}</span></div><p class="sr-only" role="status" data-global-status></p></body></html>`;
+    ${body.includes('data-film-link')?dialog:''}${scrollMeterMarkup()}<div class="page-shutter" aria-hidden="true"><span class="shutter-panel shutter-top"></span><span class="shutter-panel shutter-bottom"></span><span class="shutter-center">${logo}</span></div><p class="sr-only" role="status" data-global-status></p></body></html>`;
   };
 
+  function launch(p,cls,contents){
+    return `<a class="${cls}" href="${p.drive}/view" target="_blank" rel="noopener noreferrer" data-film-link data-embed-src="${p.drive}/preview" data-film-title="${e(p.title)}" data-film-ratio="${p.width/p.height}" data-project-url="${projectUrl(p)}" aria-label="Play ${e(p.title)}">${contents}</a>`;
+  }
+  function player(p){
+    return `<iframe class="drive-player" style="--ratio:${p.width}/${p.height}" src="${p.drive}/preview" title="${e(p.title)} — Google Drive player" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  }
+  const dialog=`<dialog class="film-dialog" aria-labelledby="film-title" data-film-dialog>
+    <div class="film-toolbar"><h2 id="film-title"></h2><button type="button" class="film-close" data-film-close autofocus>Close <span aria-hidden="true">×</span></button></div>
+    <div class="film-screen" data-film-screen></div>
+    <div class="film-footer"><p role="status" data-film-status></p><a class="film-details" data-film-details>Project details ${arrow}</a><a class="film-fallback" data-film-fallback target="_blank" rel="noopener noreferrer">Open in Drive ${arrow}</a></div>
+  </dialog>`;
   function projectCard(p,i){
-    const t=still(p), vert=t.height>t.width;
-    return `<article class="project-entry ${vert?'portrait-format':'landscape-format'}" data-project data-tags="${e(JSON.stringify([...new Set([...p.roles,...p.categories,...p.tags,p.format])]))}"><a class="project-link" href="${projectUrl(p)}" aria-label="View project: ${e(p.title)}">
-    <div class="frame" data-preview-wrap style="--ratio:${t.width}/${t.height}">${img(t)}${p.preview?`<video class="preview-video" data-src="${e(mediaUrl(p.preview))}" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1"></video>`:''}</div>
-    <div class="project-caption"><p class="kicker"><span class="index">${number(i+1)}</span>${labelsFor(p).map(e).join(' / ')}${p.year?' · '+e(p.year):''}</p><h3>${e(p.title)}</h3><span class="project-enter">View project ${arrow}</span></div></a></article>`;
+    return `<article class="project-entry ${p.height>p.width?'portrait-format':'landscape-format'}">
+      ${launch(p,'project-link',`<div class="slate-window" style="aspect-ratio:${p.width}/${p.height}"><div class="slate-art"></div><div class="slate-guides"></div><div class="slate-center"></div><span>Play film · ${e(p.duration)}</span></div>`)}
+      <a class="project-link" href="${projectUrl(p)}"><div class="project-caption"><p class="kicker"><span class="index">${number(i+1)}</span>${labelsFor(p).map(e).join(' / ')}</p><h3>${e(p.title)}</h3><span class="project-enter">Project details ${arrow}</span></div></a></article>`;
   }
   function archiveList(items){
     return items.length?`<details class="development"><summary>In development <span>${number(items.length)}</span></summary><ul>${items.map(p=>`<li><a href="${projectUrl(p)}">${e(p.title)} <span>Project notes ${arrow}</span></a></li>`).join('')}</ul></details>`:'';
   }
   const reelAction='<button type="button" class="hero-cta reel-pending" disabled>Watch Showreel <small>Coming soon</small></button>';
   function hero(){
-    const hs=feature&&(feature.stills[(feature.heroStill||0)-1]||still(feature));
+
     return `<section class="hero wrap" id="landing" aria-labelledby="hero-title"><div class="hero-copy"><p class="kicker location">${e(site.location)}</p>
     <h1 id="hero-title">Alexe <br>Andrei<span class="period">.</span></h1><p class="roles">${site.roles.map(e).join(' / ')}</p><div class="hero-actions"><a class="hero-cta" href="#work">Explore Work <span class="arrow" aria-hidden="true">↓</span></a>${reelAction}</div></div>
-    ${hs?`<figure class="hero-figure"><a class="hero-picture" href="${projectUrl(feature)}" aria-label="View project: ${e(feature.title)}">${img(hs,true)}</a><figcaption><span class="kicker">Selected work</span><a href="${projectUrl(feature)}">${e(feature.title)}&nbsp;${arrow}</a></figcaption></figure>`:''}</section>`;
+    <figure class="hero-figure">${player(feature)}<figcaption><span class="kicker">Selected work</span><a href="${projectUrl(feature)}">${e(feature.title)}&nbsp;${arrow}</a></figcaption></figure></section>`;
   }
   function contact(full=false){
     const tag=full?'h1':'h2';
@@ -124,19 +131,21 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     <div class="format-links"><span class="kicker">Browse by format</span>${link(url('short-form/'),'Short form')}${link(url('long-form/'),'Long form')}</div></section>`;
   }
   function labelsFor(p){
-    const labels=new Set([...p.tags,...p.roles,...p.categories]);
+    const labels=new Set(p.tags);
     return [p.format,...filters.filter(tag=>labels.has(tag)&&!tag.endsWith(' Form'))];
   }
   function archiveCard(p){
     const labels=labelsFor(p);
     const id=String(projects.indexOf(p)+1).padStart(3,'0');
     return `<article class="film-entry" data-project data-tags="${e(JSON.stringify(labels))}">
-      <a class="film-index-link" href="${projectUrl(p)}">
+      ${launch(p,'film-index-link',`
         <div class="film-slate" aria-hidden="true">
-          <div class="slate-label"><b>AA / ${id}</b><span>${e(p.format)}</span><span>Provisional</span></div>
-          <div class="slate-window"><div class="slate-art"></div><div class="slate-guides"><i></i><i></i><i></i><i></i></div><div class="slate-center"></div><span>Media to follow</span></div>
+          <div class="slate-label"><b>AA / ${id}</b><span>${e(p.format)}</span><span>${e(p.duration)}</span></div>
+          <div class="slate-window"><div class="slate-art"></div><div class="slate-guides"><i></i><i></i><i></i><i></i></div><div class="slate-center"></div><span>Play film</span></div>
           <div class="slate-scale">${p.width}:${p.height}<i></i><b></b></div>
         </div>
+      `)}
+      <a class="film-index-link" href="${projectUrl(p)}">
         <div class="film-index-caption"><h2>${e(p.title)}</h2><span>${e(p.year||'')}</span>${arrow}</div>
         <p class="film-tags">${labels.map(e).join(' / ')}</p>
       </a>
@@ -147,7 +156,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     return `<section class="film-archive wrap" aria-labelledby="archive-title">
       <header class="archive-intro">
         <div><p class="kicker">02 / Film archive</p><h1 id="archive-title">Work.</h1></div>
-        <p>An archive in progress.<br>Films and project details coming soon.</p>
+        <p>Select a frame to play a film.<br>Open its title for credits and project notes.</p>
       </header>
       <div class="index-filters" aria-label="Filter projects" role="group">${buttons}</div>
       <p class="index-count" role="status" data-filter-status aria-live="polite">${live.length} entries</p>
@@ -162,19 +171,19 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     ${link(url('work/'),'All work')}<div class="archive-grid">${list.map(projectCard).join('')}</div>${archiveList(pending.filter(p=>p.format===type))}</section>`;
   }
   function project(p,index){
-    const t=still(p), film=p.fullFilm;
-    const nextList=t?live:projects, next=nextList[(nextList.indexOf(p)+1)%nextList.length];
-    const pairs=[['Format',p.format],['Tags',labelsFor(p).slice(1).join(' / ')],['Running time',p.duration||'—'],['Year',p.year||'—'],['Client / context',p.client||p.context]].filter(x=>x[1]);
-    const technical=Object.entries(p.technical||{}).filter(([,v])=>v);
-    const rows=items=>items.map(([k,v])=>`<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('');
-    const poster=t?img(t,true):'';
-    const cover=poster;
-    return `<article class="case wrap standalone"><a class="back-link" href="${url('work/')}">← Back to archive</a><p class="kicker">Project ${number(index+1)} / ${e(kind(p))}</p><h1>${e(p.title)}</h1>
-    ${cover?`<figure class="case-cover ${t&&t.height>t.width?'vertical':''}">${cover}</figure>`:''}
-    <dl class="metadata">${rows(pairs)}</dl>${p.description?`<section class="case-text"><h2 class="kicker">The project</h2><div>${para(p.description)}</div></section>`:''}
-    ${p.approach?`<section class="case-text"><h2 class="kicker">The approach</h2><div>${para(p.approach)}</div></section>`:''}
-    <section class="case-text"><h2 class="kicker">The project</h2><p>Project details coming soon.</p></section>
-    ${next&&next!==p?`<div class="next-project"><span class="kicker">Next project</span>${link(projectUrl(next),e(next.title))}</div>`:''}</article>`;
+    const next=live[(index+1)%live.length];
+    const pairs=[['Format',p.format],['Running time',p.duration],['My role',p.roles.join(' / ')],['Client',p.client],['Year',p.year]].filter(([,v])=>v);
+    return `<article class="case wrap standalone drive-case">
+      <a class="back-link" href="${url('work/')}">← Back to archive</a>
+      <div class="film-layout ${p.height>p.width?'film-vertical':'film-wide'}">
+        <header class="film-heading"><p class="kicker">${number(index+1)} / ${e(p.kind)}</p><h1>${e(p.title)}</h1></header>
+        <figure class="case-cover">${player(p)}<figcaption><a class="text-link" href="${p.drive}/view" target="_blank" rel="noopener noreferrer">Open in Google Drive ${arrow}</a></figcaption></figure>
+        <div class="film-story"><p class="film-description">${e(p.description)}</p>
+          <dl class="metadata">${pairs.map(([k,v])=>`<div><dt>${k}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
+          <p class="film-tags">${labelsFor(p).map(e).join(' / ')}</p>
+        </div>
+      </div>
+      <div class="next-project"><span class="kicker">Next project</span>${link(projectUrl(next),e(next.title))}</div></article>`;
   }
   const description='Alexe Andrei is a filmmaker, editor and cinematographer based in Bucharest, Romania. From concept to final frame.';
   const home=hero()+`<section class="statement wrap"><p class="kicker">01 / Practice</p><p>${e(site.positioning)}</p></section>`+work()+about()+contact();
