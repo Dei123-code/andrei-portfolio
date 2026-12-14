@@ -15,13 +15,14 @@ const projects=records.map(p=>{
 });
 const base='/andrei-portfolio/',url=p=>base+p,a=p=>url('assets/'+p);
 const e=v=>String(v??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+const stills=new Set(projects.map(p=>a('stills/'+p.slug+'.webp')));
 const pages=edition({site,projects,filters,url,a,e});
 await cp('assets','public/assets',{recursive:true});
 for(const {route,html} of pages){
  const file='public/'+route+(route.endsWith('.html')?'':'index.html');
  if(/mailto:|@|<video|undefined|\.mp4/i.test(html))throw Error(file);
  for(const [,src] of html.matchAll(/<img [^>]*src="([^"]+)"/g)){
-   if(src!==a('aa-symbol.svg') && !(src===a('portrait.jpeg') && ['','about/'].includes(route)))throw Error(src);
+   if(!stills.has(src) && src!==a('aa-symbol.svg') && !(src===a('portrait.jpeg') && ['','about/'].includes(route)))throw Error(src);
  }
  await mkdir(dirname(file),{recursive:true});
  await writeFile(file,html);

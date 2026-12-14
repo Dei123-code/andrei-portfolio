@@ -28,6 +28,7 @@ jobs:
             /assets/*.js
             /assets/aa-symbol.svg
             /assets/portrait.jpeg
+            /assets/stills/*.webp
             /assets/SpaceGrotesk.woff
             /assets/SpaceGrotesk-license.txt
       - run: node build.mjs

@@ -104,6 +104,16 @@ reducedMotion.addEventListener('change', () => {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) document.querySelectorAll('.preview-video').forEach(stopVideo);
 });
+// Mount the inline Drive player only when requested. Without JS the cover links to Drive.
+for (const poster of document.querySelectorAll('.film-poster')) {
+  poster.addEventListener('click', event => {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const frame = poster.nextElementSibling.content.querySelector('iframe').cloneNode();
+    event.preventDefault();
+    poster.parentElement.replaceChildren(frame);
+    frame.focus({preventScroll:true});
+  });
+}
 // Native dialog supplies focus containment and Escape. The link still works without JavaScript.
 if (dialog && typeof dialog.showModal === 'function') {
   const screen = dialog.querySelector('[data-film-screen]');
