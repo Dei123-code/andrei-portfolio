@@ -1,0 +1,32 @@
+name: Check portfolio
+on:
+  push:
+    branches: [features/film-feedback-search]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /build.mjs
+            /edition.mjs
+            /projects.json
+            /tests/*.mjs
+            /assets/*.css
+            /assets/*.js
+            /assets/aa-symbol.svg
+            /assets/portrait.jpeg
+            /assets/stills/*.webp
+            /assets/SpaceGrotesk.woff
+            /assets/SpaceGrotesk-license.txt
+      - run: node build.mjs && node tests/portfolio.mjs
+      - name: Check hosted feedback without posting test data
+        run: node tests/service.mjs

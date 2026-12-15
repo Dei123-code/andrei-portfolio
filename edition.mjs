@@ -12,13 +12,28 @@ function destination(id, home, url) {
   return id==='landing'?url(''):url(id+'/');
 }
 
+const magnifier='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M16 16l5 5"/></svg>';
+const searchButton=`<button class="open-search" type="button" aria-label="Search projects" aria-haspopup="dialog" aria-controls="project-search" aria-keyshortcuts="Meta+k Control+k">${magnifier}</button>`;
+function searchOverlay(catalog){
+  return `<dialog id="project-search" aria-label="Search projects" data-catalog="${catalog}">
+    <div class="search-panel">
+      <div class="search-row">${magnifier}
+        <input type="search" aria-label="Search projects" placeholder="Search projects" autocomplete="off" spellcheck="false" aria-controls="search-results" autofocus>
+        <button type="button" aria-label="Close search"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 5l14 14M5 19L19 5"/></svg></button>
+      </div>
+      <p class="search-total" role="status"></p>
+      <ul id="search-results"></ul>
+    </div>
+  </dialog>`;
+}
+
 function topNavigation(home, active, url) {
   const links=chapters.slice(1).map(({id,label})=>{
     const current=id===active?' aria-current="page"':'';
     const name=label.replace(' form','');
     return `<a href="${destination(id,home,url)}" data-key="${id}"${current}>${name}</a>`;
   });
-  return `<nav class="top-nav" aria-label="Main navigation">${links.join('')}</nav>`;
+  return `<nav class="top-nav" aria-label="Main navigation">${links.join('')}${searchButton}</nav>`;
 }
 
 export function sequenceMarkup({ home, active, url }) {
@@ -32,7 +47,7 @@ export function sequenceMarkup({ home, active, url }) {
     <div class="seq-links">${links}</div>
     <div class="seq-end" aria-hidden="true"><span>01</span><i></i><span>Out / 06</span></div>
   </nav>
-  <nav class="section-navigation" aria-label="Mobile section navigation">${mobileLinks}</nav>`;
+  <nav class="section-navigation" aria-label="Mobile section navigation">${mobileLinks}${searchButton}</nav>`;
 }
 
 export function scrollMeterMarkup() {
@@ -56,12 +71,14 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a0a0a">
     <title>${e(full)}</title><meta name="description" content="${e(description)}"><meta name="robots" content="${site.allowIndexing&&!draft?'index,follow':'noindex,nofollow'}">
     <meta property="og:type" content="website"><meta property="og:site_name" content="Alexe Andrei"><meta property="og:title" content="${e(full)}"><meta property="og:description" content="${e(description)}">
-    <link rel="icon" href="${a('aa-symbol.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${a('styles.css')}"><link rel="stylesheet" href="${a('cinema.css')}"><script src="${a('app.js')}" defer></script><script src="${a('cinema.js')}" defer></script></head>
+    <link rel="icon" href="${a('aa-symbol.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${a('styles.css')}"><link rel="stylesheet" href="${a('cinema.css')}"><script src="${a('app.js')}" defer></script><script src="${a('cinema.js')}" defer></script><link rel="stylesheet" href="${a('portfolio.css')}">
+    <script type="module" src="${a('search.js')}"></script>
+    ${body.includes('data-feedback')||body.includes('data-rating-for')?`<script type="module" src="${a('feedback.js')}"></script>`:''}</head>
     <body id="top" class="has-responsive-navigation" data-page="${e(active||'home')}"><a class="skip-link" href="#main-content">Skip to content</a>
     <header class="mast"><a class="brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><div class="mast-inner"><span class="mast-title">Film &amp; Editing</span><a class="mast-email" href="${mail}">Get in touch ${arrow}</a>${topNavigation(route==='',active,url)}</div></header>
     ${sequenceMarkup({home:route==='',active,url})}<main id="main-content" tabindex="-1">${body}</main>
     <footer class="site-footer wrap"><a class="footer-brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><span>© ${e(site.copyrightYear)} Alexe Andrei</span><a href="#top">Back to top ↑</a></footer>
-    ${body.includes('data-film-link')?dialog:''}${scrollMeterMarkup()}<div class="page-shutter" aria-hidden="true"><span class="shutter-panel shutter-top"></span><span class="shutter-panel shutter-bottom"></span><span class="shutter-center">${logo}</span></div><p class="sr-only" role="status" data-global-status></p></body></html>`;
+    ${searchOverlay(site.catalog)}${body.includes('data-film-link')?dialog:''}${scrollMeterMarkup()}<div class="page-shutter" aria-hidden="true"><span class="shutter-panel shutter-top"></span><span class="shutter-panel shutter-bottom"></span><span class="shutter-center">${logo}</span></div><p class="sr-only" role="status" data-global-status></p></body></html>`;
   };
 
   function launch(p,cls,contents){
@@ -187,7 +204,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
       `)}
       <a class="film-index-link" href="${projectUrl(p)}">
         <div class="film-index-caption"><h2>${e(p.title)}</h2><span>${e(p.year||'')}</span>${arrow}</div>
-        <p class="film-tags">${labels.map(e).join(' / ')}</p>
+        <p class="film-tags">${labels.map(e).join(' / ')}<span class="work-score" data-rating-for="${p.slug}" hidden></span></p>
       </a>
     </article>`;
   }
@@ -210,6 +227,34 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     return `<section class="archive wrap standalone"><p class="kicker">${type==='Short Form'?'03':'04'} / Film archive</p><h1>${e(type)}<span class="period">.</span></h1>
     ${link(url('work/'),'All work')}<div class="archive-grid">${list.map(projectCard).join('')}</div>${archiveList(pending.filter(p=>p.format===type))}</section>`;
   }
+  function feedback(p){
+    return `<section class="film-feedback" aria-label="Ratings and comments" data-feedback="${p.slug}">
+      <div class="score-row">
+        <p data-average aria-live="polite">Loading ratings…</p>
+        <div class="rate-actions">
+          <span id="rate-label">Rate this film</span>
+          <div class="star-control" role="radiogroup" aria-labelledby="rate-label">
+            <span class="star-art" aria-hidden="true">${'<svg viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.3.8-5.4 5 1.5 7.1-6.4-3.6-6.4 3.6 1.5-7.1-5.4-5L9 8.6Z"/></svg>'.repeat(5)}</span>
+            ${Array.from({length:10},(_,i)=>`<input type="radio" name="score" value="${i+1}" aria-label="${(i+1)/2} ${i===1?'star':'stars'}" disabled>`).join('')}
+          </div>
+          <output data-personal></output>
+        </div>
+      </div>
+      <p class="feedback-message" role="status" data-score-message></p>
+      <details class="discussion">
+        <summary>Comments <span data-count></span></summary>
+        <form class="comment-form">
+          <label>Name or pseudonym<input name="name" autocomplete="nickname" maxlength="48" required></label>
+          <label>Comment<textarea name="body" rows="3" maxlength="1200" required></textarea></label>
+          <label class="sr-only" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+          <div><p>Comments appear after review. Please leave out links.</p><button type="submit">Submit comment</button></div>
+          <p role="status" data-form-message></p>
+        </form>
+        <ul class="comments"></ul><p data-comment-message role="status"></p>
+        <button type="button" data-more hidden>Load more</button>
+      </details>
+    </section>`;
+  }
   function project(p,index){
     const next=live[(index+1)%live.length];
     const pairs=[['Format',p.format],['Running time',p.duration],['My role',p.roles.join(' / ')],['Client',p.client],['Year',p.year]].filter(([,v])=>v);
@@ -223,6 +268,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
           <p class="film-tags">${labelsFor(p).map(e).join(' / ')}</p>
         </div>
       </div>
+      ${feedback(p)}
       <div class="next-project"><span class="kicker">Next project</span>${link(projectUrl(next),e(next.title))}</div></article>`;
   }
   const description='Alexe Andrei is a filmmaker, editor and cinematographer based in Bucharest, Romania. From concept to final frame.';

@@ -27,15 +27,22 @@ const projects=records.map(p=>{
  return {...p,status:'published',selected:!!p.selectionOrder,width,height,drive:'https://drive.google.com/file/d/'+p.driveId};
 });
 const versions=new Map();
-for(const file of ['styles.css','cinema.css','app.js','cinema.js']){
+for(const file of ['styles.css','cinema.css','app.js','cinema.js','search.js','feedback.js','portfolio.css']){
  const digest=createHash('sha256').update(await readFile('assets/'+file)).digest('hex');
  versions.set(file,'?v='+digest.slice(0,12));
 }
 const base='/andrei-portfolio/',url=p=>base+p,a=p=>url('assets/'+p)+(versions.get(p)||'');
 const e=v=>String(v??'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
 const stills=new Set(projects.map(p=>a('stills/'+p.slug+'.webp')));
+// The catalog is generated from the same public fields used on project pages.
+const catalog=JSON.stringify(projects.filter(p=>p.status==='published').map(({slug,title,description,kind,format,tags,roles,year})=>({
+  title,description,kind,format,tags,roles,year,href:url('work/'+slug+'/'),thumbnail:a('stills/'+slug+'.webp')
+})));
+const catalogName='projects-'+createHash('sha256').update(catalog).digest('hex').slice(0,12)+'.json';
+site.catalog=a(catalogName);
 const pages=edition({site,projects,filters,url,a,e});
 await cp('assets','public/assets',{recursive:true});
+await writeFile('public/assets/'+catalogName,catalog);
 for(const {route,html} of pages){
  const file='public/'+route+(route.endsWith('.html')?'':'index.html');
  if(/<video|undefined|contact details coming soon/i.test(html))throw Error(file);
