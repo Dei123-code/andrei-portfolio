@@ -5,6 +5,8 @@ const tools = rail.querySelector('.intro-tools');
 const motion = tools.querySelector('.intro-motion');
 const nameLink = rail.querySelector('figcaption a');
 const position = rail.querySelector('[data-position]');
+const reel = rail.querySelector('[data-reel]');
+const scaleIndex = document.querySelector('[data-scale-index]');
 const status = rail.querySelector('[data-intro-status]');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const saveData = navigator.connection?.saveData;
@@ -100,6 +102,8 @@ function move(step,manual=true){
     transition.onfinish=hidePrevious;
   }else hidePrevious();
   position.textContent=pad(active+1)+' / '+pad(slides.length);
+  reel.textContent=scaleIndex.textContent=String(active+1).padStart(3,'0');
+  scaleIndex.parentElement.style.setProperty('--mark',100*active/(slides.length-1)+'%');
   nameLink.href=button.dataset.projectUrl;
   nameLink.querySelector('[data-film-name]').textContent=button.dataset.filmTitle;
   if(manual)status.textContent=button.dataset.filmTitle+', '+(active+1)+' of '+slides.length;

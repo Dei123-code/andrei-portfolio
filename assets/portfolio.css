@@ -81,3 +81,36 @@ html.searching{overflow:hidden}
 @media(max-width:900px){
   .mast .mast-email{display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;gap:.45rem}
 }
+
+/* Chapter slates share the registration mark and the graduated line in Intro. */
+:root{
+  --registration:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1eee7' stroke-width='1'%3E%3Cpath d='M0 12h24M12 0v24'/%3E%3Ccircle cx='12' cy='12' r='5.5'/%3E%3C/svg%3E");
+  --ticks:linear-gradient(90deg,currentColor 1px,transparent 1px) left bottom / 50% 100% repeat-x,
+          linear-gradient(90deg,currentColor 1px,transparent 1px) left bottom / 10px 38% repeat-x;
+}
+.chapter-mark,.reel-scale{
+  display:flex;
+  align-items:center;
+  gap:1rem;
+  width:min(100%,21rem);
+}
+:is(.section-title,.archive-intro)>div:first-child{min-width:min(100%,20rem)}
+.chapter-mark::before,
+.reel-scale i{
+  content:"";
+  flex:1;
+  height:.7rem;
+  border-right:1px solid;
+  background:var(--ticks);
+  color:#524f49;
+}
+.chapter-mark::before{order:1}
+.chapter-mark::after,.reel-scale::after{
+  content:"";
+  order:2;
+  flex:none;
+  width:1.15rem;
+  aspect-ratio:1;
+  background:var(--registration) center/contain no-repeat;
+  opacity:.72;
+}

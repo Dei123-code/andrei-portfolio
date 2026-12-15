@@ -113,7 +113,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   function archiveList(items){
     return items.length?`<details class="development"><summary>In development <span>${number(items.length)}</span></summary><ul>${items.map(p=>`<li><a href="${projectUrl(p)}">${e(p.title)} <span>Project notes ${arrow}</span></a></li>`).join('')}</ul></details>`:'';
   }
-  const reelAction='<button type="button" class="hero-cta reel-pending" disabled>Watch Showreel <small>Coming soon</small></button>';
+  const reelAction='<button type="button" class="hero-cta reel-pending" disabled>Watch Showreel <small>Coming soon</small><svg aria-hidden="true" width="17" height="19" viewBox="0 0 17 19" fill="none" stroke="currentColor"><path d="M3 2L14 9.5 3 17Z"/></svg></button>';
   function carousel(){
     const first=intro[0];
     const control=(name,label,paths)=>`<button type="button" class="intro-${name}" aria-label="${label}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg></button>`;
@@ -122,6 +122,10 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
         ${intro.map((p,i)=>`<div class="intro-slide inline-film" data-excerpt="${url('intro/'+p.slug+'.mp4')}?v=${site.intro[p.slug]}" ${i?'hidden inert':''}>
           ${launch(p,'film-poster',cover(p,{priority:i===0}))}
         </div>`).join('')}
+      </div>
+      <div class="frame-guides" aria-hidden="true">
+        <span>AA / Reel <span data-reel>001</span></span>
+        <i></i>
       </div>
       <figcaption>
         <div class="intro-label">
@@ -139,15 +143,22 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   }
   function hero(){
 
-    return `<section class="hero wrap" id="landing" aria-labelledby="hero-title"><div class="hero-copy"><p class="kicker location">${e(site.location)}</p>
-    <h1 id="hero-title">Alexe <br>Andrei<span class="period">.</span></h1><p class="roles">${site.roles.map(e).join(' / ')}</p><div class="hero-actions"><a class="hero-cta" href="#work">Explore Work <span class="arrow" aria-hidden="true">↓</span></a>${reelAction}</div></div>
-    ${carousel()}</section>`;
+    return `<section class="hero wrap" id="landing" aria-labelledby="hero-title">
+      ${carousel()}
+      <div class="hero-copy">
+        <div class="reel-scale" aria-hidden="true">A / <span data-scale-index>001</span><i></i></div>
+        <p class="kicker location">${e(site.location.replace(', ',' / '))} — Film &amp; Editing</p>
+        <h1 id="hero-title">Alexe <br>Andrei<span class="period">.</span></h1>
+        <p class="roles">${site.roles.map(e).join(' / ')}</p>
+        <div class="hero-actions"><a class="hero-cta" href="#work">Explore Work <span class="arrow" aria-hidden="true">↓</span></a>${reelAction}</div>
+      </div>
+    </section>`;
   }
   function contact(full=false){
     const tag=full?'h1':'h2';
     const {phone,email,instagram,links}=site.contact;
     return `<section id="contact" class="contact wrap ${full?'standalone':''}">
-      <p class="kicker">06 / Contact</p><${tag}>Have a story?</${tag}>
+      <p class="kicker chapter-mark">06 / Contact</p><${tag}>Have a story?</${tag}>
       <address class="contact-list">
         <a href="${e(links.phone)}"><span class="kicker">Phone</span><span>${e(phone)}</span>${arrow}</a>
         <a href="${e(links.email)}"><span class="kicker">Email</span><span>${e(email)}</span>${arrow}</a>
@@ -176,7 +187,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
         <figcaption><span>Black &amp; white</span><span>Bucharest / RO</span></figcaption>
       </figure>
       <div class="about-copy">
-        <p class="kicker">05 / About</p>
+        <p class="kicker chapter-mark">05 / About</p>
         <${tag} id="about-title">I’m Andrei.</${tag}>
         <p class="bio">${e(site.bio)}</p>
         <p class="bio-editing">${e(site.editing)}</p>
@@ -191,7 +202,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   }
   function work(){
     const lead=selected[0], pair=selected.slice(1);
-    return `<section class="work wrap" id="work" aria-labelledby="work-title"><div class="section-title"><div><p class="kicker">02 / Portfolio</p><h2 id="work-title">Selected work<span class="period">.</span></h2></div>${link(url('work/'),'Full archive')}</div>
+    return `<section class="work wrap" id="work" aria-labelledby="work-title"><div class="section-title"><div><p class="kicker chapter-mark">02 / Portfolio</p><h2 id="work-title">Selected work<span class="period">.</span></h2></div>${link(url('work/'),'Full archive')}</div>
     ${lead?`<div class="lead-project">${projectCard(lead,0)}</div>`:''}${pair.length?`<div class="project-pair">${pair.map((p,i)=>projectCard(p,i+1)).join('')}</div>`:''}
 </section>`;
   }
@@ -206,7 +217,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     const more=films.filter(p=>!picks.includes(p));
     return `<section class="format-selection wrap" id="${id}" aria-labelledby="${id}-title">
       <div class="section-title">
-        <div><p class="kicker">${type==='Short Form'?'03':'04'} / Portfolio</p><h2 id="${id}-title">${type}<span class="period">.</span></h2></div>
+        <div><p class="kicker chapter-mark">${type==='Short Form'?'03':'04'} / Portfolio</p><h2 id="${id}-title">${type}<span class="period">.</span></h2></div>
       </div>
       <div class="format-grid">${picks.map(projectCard).join('')}</div>
       ${more.length?`<details class="more-films">
@@ -240,7 +251,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     const buttons=['All',...filters].map(f=>`<button type="button" aria-controls="film-index" data-filter="${e(f)}" aria-pressed="${f==='All'}">${e(f)}${f==='All'?`<small>${number(live.length)}</small>`:''}</button>`).join('');
     return `<section class="film-archive wrap" aria-labelledby="archive-title">
       <header class="archive-intro">
-        <div><p class="kicker">02 / Film archive</p><h1 id="archive-title">Work.</h1></div>
+        <div><p class="kicker chapter-mark">02 / Film archive</p><h1 id="archive-title">Work.</h1></div>
         <p>Select a frame to play a film.<br>Open its title for credits and project notes.</p>
       </header>
       <div class="index-filters" aria-label="Filter projects" role="group">${buttons}</div>
@@ -252,7 +263,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   function archive(type=''){
     if(!type)return workArchive();
     const list=live.filter(p=>p.format===type);
-    return `<section class="archive wrap standalone"><p class="kicker">${type==='Short Form'?'03':'04'} / Film archive</p><h1>${e(type)}<span class="period">.</span></h1>
+    return `<section class="archive wrap standalone"><p class="kicker chapter-mark">${type==='Short Form'?'03':'04'} / Film archive</p><h1>${e(type)}<span class="period">.</span></h1>
     ${link(url('work/'),'All work')}<div class="archive-grid">${list.map(projectCard).join('')}</div>${archiveList(pending.filter(p=>p.format===type))}</section>`;
   }
   function feedback(p){
@@ -289,7 +300,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     return `<article class="case wrap standalone drive-case">
       <a class="back-link" href="${url('work/')}">← Back to archive</a>
       <div class="film-layout ${p.height>p.width?'film-vertical':'film-wide'}">
-        <header class="film-heading"><p class="kicker">${number(index+1)} / ${e(p.kind)}</p><h1>${e(p.title)}</h1></header>
+        <header class="film-heading"><p class="kicker chapter-mark">${number(index+1)} / ${e(p.kind)}</p><h1>${e(p.title)}</h1></header>
         <figure class="case-cover">${player(p)}<figcaption class="external-drive"><a class="text-link" href="${p.drive}/view" target="_blank" rel="noopener noreferrer">Open in Google Drive ${arrow}</a></figcaption></figure>
         <div class="film-story"><p class="film-description">${e(p.description)}</p>
           <dl class="metadata">${pairs.map(([k,v])=>`<div><dt>${k}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>
