@@ -49,7 +49,7 @@ function filmFeedback(section){
   const notice=$('[data-score-message]'),average=$('[data-average]'),count=$('[data-count]');
   const details=$('details'),form=$('form'),formMessage=$('[data-form-message]');
   const list=$('.comments'),more=$('[data-more]'),listMessage=$('[data-comment-message]');
-  let saved=0,desired=0,saving=false,timer,loading=false;
+  let saved=0,desired=0,saving=false,timer,loading=false,revision=0;
   function paint(value){
     stars.style.setProperty('--score',value*10+'%');
     personal.textContent=value?String(value/2):'';
@@ -66,12 +66,14 @@ function filmFeedback(section){
   function note(){notice.textContent=temporary?'Browser storage unavailable. You can edit your vote during this visit.':''}
   async function loadSummary(){
     if(saving||desired!==saved)return;
+    const ticket=++revision;
     try{
       const data=await request('summary',{film,token});
-      if(saving||desired!==saved)return;
+      if(ticket!==revision||saving||desired!==saved)return;
       render(data);desired=saved;select(saved);note();
       radios.forEach(r=>r.disabled=false);
     }catch{
+      if(ticket!==revision)return;
       average.textContent='Ratings unavailable';
       const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';
       retry.onclick=loadSummary;notice.replaceChildren(retry);
@@ -99,12 +101,12 @@ function filmFeedback(section){
   for(const input of radios){
     input.onpointerenter=event=>{if(event.pointerType==='mouse'&&!input.disabled)paint(Number(input.value))};
     input.onchange=()=>{
-      desired=Number(input.value);paint(desired);
+      revision++;desired=Number(input.value);paint(desired);
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
         stars.querySelectorAll('svg')[Math.ceil(desired/2)-1].animate?.(
           [{transform:'scale(1)'},{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:240});
       }
-      clearTimeout(timer);timer=setTimeout(save,200);
+      clearTimeout(timer);timer=setTimeout(save,160);
     };
   }
   stars.onpointerleave=()=>paint(desired);

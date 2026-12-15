@@ -4,7 +4,7 @@ import {indexCatalog,search} from '../assets/search.js';
 
 const read=file=>readFileSync(file,'utf8');
 const records=JSON.parse(read('projects.json'));
-const pages=readdirSync('public',{recursive:true}).filter(p=>p.endsWith('.html') && p!=='sizes.html');
+const pages=readdirSync('public',{recursive:true}).filter(p=>p.endsWith('.html'));
 const catalogPath=read('public/index.html').match(/data-catalog="\/andrei-portfolio\/(assets\/projects-[a-f0-9]+\.json)"/)[1];
 const catalog=JSON.parse(read('public/'+catalogPath)), index=indexCatalog(catalog);
 assert.equal(catalog.length,records.length);
