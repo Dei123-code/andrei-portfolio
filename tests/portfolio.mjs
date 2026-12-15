@@ -31,3 +31,27 @@ for(const [query,n] of [['gRiViTA',6],['Salvamnot',7],['salvamnt',7],['graffi',1
 }
 assert.equal(search(index,'zzyyqqxx').length,0);
 console.log('Verified navigation and search on '+pages.length+' pages, feedback and player links for '+records.length+' projects.');
+
+const intro=JSON.parse(read('intro.json'));
+const home=read('public/index.html');
+const carousel=home.split('data-intro role=')[1].split('</figure>')[0];
+assert.deepEqual(Object.keys(intro).sort(),records.filter(p=>p.ratio==='16:9').map(p=>p.slug).sort());
+const slides=carousel.split('class="intro-slide inline-film"').slice(1);
+assert.equal(slides.length,Object.keys(intro).length);
+for(const [i,slug] of Object.keys(intro).entries()){
+  const film=records.find(p=>p.slug===slug);
+  const [m,s]=film.duration.split(':').map(Number);
+  assert.ok(intro[slug]>=0 && intro[slug]+7.5<60*m+s);
+  assert.ok(slides[i].includes('/intro/'+slug+'.mp4?v='+intro[slug]));
+  assert.ok(slides[i].includes('/media/'+slug+'.mp4"'));
+  assert.ok(slides[i].includes('/stills/'+slug+'.webp"'));
+  assert.ok(slides[i].includes('/work/'+slug+'/"'));
+  assert.equal(slides[i].includes('hidden inert'),i!==0);
+}
+for(const file of pages){
+  const html=read('public/'+file);
+  assert.ok(html.includes('class="mast-email" href="/andrei-portfolio/work/">Archive'));
+  assert.ok(html.includes('data-sequence-link="contact">Contact'));
+  assert.equal(html.includes('/assets/intro.js?'),file==='index.html');
+}
+console.log('Verified mobile Archive and Contact, preview timestamps and '+slides.length+' matching landscape slides.');

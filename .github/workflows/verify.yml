@@ -1,7 +1,7 @@
 name: Check portfolio
 on:
   push:
-    branches: [features/film-feedback-search]
+    branches: [features/film-feedback-search, features/intro-carousel]
   pull_request:
     branches: [main]
 permissions:
@@ -18,6 +18,9 @@ jobs:
           sparse-checkout: |
             /build.mjs
             /edition.mjs
+            /intro.json
+            /prepare-intro.py
+            /prepare-media.py
             /projects.json
             /tests/*.mjs
             /assets/*.css
@@ -30,3 +33,32 @@ jobs:
       - run: node build.mjs && node tests/portfolio.mjs
       - name: Check hosted feedback without posting test data
         run: node tests/service.mjs
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/features/intro-carousel'
+        with:
+          path: media
+          key: films-v1-1-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/features/intro-carousel'
+        with:
+          path: media
+          key: films-v1-2-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/features/intro-carousel'
+        with:
+          path: media
+          key: films-v1-3-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          fail-on-cache-miss: true
+      - uses: actions/cache/restore@v4
+        if: github.ref == 'refs/heads/features/intro-carousel'
+        with:
+          path: media
+          key: films-v1-4-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          fail-on-cache-miss: true
+      - name: Check intro exports on the carousel branch
+        if: github.ref == 'refs/heads/features/intro-carousel'
+        run: |
+          python3 -m pip install -q imageio-ffmpeg==0.6.0
+          python3 prepare-intro.py

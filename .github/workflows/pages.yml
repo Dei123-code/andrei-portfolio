@@ -70,6 +70,8 @@ jobs:
             /build.mjs
             /prepare-media.py
             /edition.mjs
+            /intro.json
+            /prepare-intro.py
             /projects.json
             /assets/*.css
             /assets/*.js
@@ -108,11 +110,23 @@ jobs:
           path: media
           key: films-v1-6-${{ hashFiles('projects.json', 'prepare-media.py') }}
           fail-on-cache-miss: true
+      - name: Restore silent intro clips
+        id: intro
+        uses: actions/cache@v4
+        with:
+          path: public/intro
+          key: intro-v1-${{ hashFiles('projects.json', 'intro.json', 'prepare-intro.py', 'prepare-media.py') }}
+      - name: Build silent intro clips
+        if: steps.intro.outputs.cache-hit != 'true'
+        run: |
+          python3 -m pip install -q imageio-ffmpeg==0.6.0
+          python3 prepare-intro.py
       - name: Validate playback copies and build
         run: |
           test "$(find media -name '*.mp4' | wc -l)" -eq 21
           du -sh media
           node build.mjs
+          node -e "for (const slug of Object.keys(require('./intro.json'))) require('node:fs').accessSync('public/intro/'+slug+'.mp4')"
           mv media public/media
           test "$(du -sb public | cut -f1)" -lt 980000000
       - uses: actions/upload-pages-artifact@v3

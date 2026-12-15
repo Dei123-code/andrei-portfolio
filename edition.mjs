@@ -58,13 +58,17 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   const live=projects.filter(p=>p.status==='published');
   const selected=live.filter(p=>p.selected).sort((a,b)=>(a.selectionOrder??99)-(b.selectionOrder??99));
   const pending=projects.filter(p=>p.status==='draft');
-  const feature=live.find(p=>p.slug===site.heroProject) || selected[0] || live[0];
+  const intro=Object.keys(site.intro).map(slug=>{
+    const film=live.find(p=>p.slug===slug && p.width>p.height);
+    if(!film)throw Error('Missing landscape project: '+slug);
+    return film;
+  });
   const number=n=>String(n).padStart(2,'0');
   const projectUrl=p=>url('work/'+p.slug+'/');
   const arrow=`<span class="arrow" aria-hidden="true">↗</span>`;
   const link=(path,label)=>`<a class="text-link" href="${path}">${label} ${arrow}</a>`;
   const logo=`<img src="${a('aa-symbol.svg')}" width="805" height="690" alt="">`;
-  const mail=url('contact/');
+
   const para=s=>String(s).split(/\n\s*\n/).map(t=>`<p>${e(t)}</p>`).join('');
   const shell=(title,description,route,active,body,draft=false)=>{
     const full=title?title+' — '+site.name:site.name+' — Film & Editing';
@@ -73,9 +77,10 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     <meta property="og:type" content="website"><meta property="og:site_name" content="Alexe Andrei"><meta property="og:title" content="${e(full)}"><meta property="og:description" content="${e(description)}">
     <link rel="icon" href="${a('aa-symbol.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${a('styles.css')}"><link rel="stylesheet" href="${a('cinema.css')}"><script src="${a('app.js')}" defer></script><script src="${a('cinema.js')}" defer></script><link rel="stylesheet" href="${a('portfolio.css')}">
     <script type="module" src="${a('search.js')}"></script>
+    ${route===''?`<link rel="stylesheet" href="${a('intro.css')}"><script type="module" src="${a('intro.js')}"></script>`:''}
     ${body.includes('data-feedback')||body.includes('data-rating-for')?`<script type="module" src="${a('feedback.js')}"></script>`:''}</head>
     <body id="top" class="has-responsive-navigation" data-page="${e(active||'home')}"><a class="skip-link" href="#main-content">Skip to content</a>
-    <header class="mast"><a class="brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><div class="mast-inner"><span class="mast-title">Film &amp; Editing</span><a class="mast-email" href="${mail}">Get in touch ${arrow}</a>${topNavigation(route==='',active,url)}</div></header>
+    <header class="mast"><a class="brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><div class="mast-inner"><span class="mast-title">Film &amp; Editing</span><a class="mast-email" href="${url('work/')}">Archive ${arrow}</a>${topNavigation(route==='',active,url)}</div></header>
     ${sequenceMarkup({home:route==='',active,url})}<main id="main-content" tabindex="-1">${body}</main>
     <footer class="site-footer wrap"><a class="footer-brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><span>© ${e(site.copyrightYear)} Alexe Andrei</span><a href="#top">Back to top ↑</a></footer>
     ${searchOverlay(site.catalog)}${body.includes('data-film-link')?dialog:''}${scrollMeterMarkup()}<div class="page-shutter" aria-hidden="true"><span class="shutter-panel shutter-top"></span><span class="shutter-panel shutter-bottom"></span><span class="shutter-center">${logo}</span></div><p class="sr-only" role="status" data-global-status></p></body></html>`;
@@ -109,11 +114,34 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     return items.length?`<details class="development"><summary>In development <span>${number(items.length)}</span></summary><ul>${items.map(p=>`<li><a href="${projectUrl(p)}">${e(p.title)} <span>Project notes ${arrow}</span></a></li>`).join('')}</ul></details>`:'';
   }
   const reelAction='<button type="button" class="hero-cta reel-pending" disabled>Watch Showreel <small>Coming soon</small></button>';
+  function carousel(){
+    const first=intro[0];
+    const control=(name,label,paths)=>`<button type="button" class="intro-${name}" aria-label="${label}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg></button>`;
+    return `<figure class="hero-figure" data-intro role="region" aria-label="Featured films" aria-roledescription="carousel">
+      <div class="intro-screen">
+        ${intro.map((p,i)=>`<div class="intro-slide inline-film" data-excerpt="${url('intro/'+p.slug+'.mp4')}?v=${site.intro[p.slug]}" ${i?'hidden inert':''}>
+          ${launch(p,'film-poster',cover(p,{priority:i===0}))}
+        </div>`).join('')}
+      </div>
+      <figcaption>
+        <div class="intro-label">
+          <span class="kicker">Selected work <span data-position>01 / ${number(intro.length)}</span></span>
+          <a href="${projectUrl(first)}"><span data-film-name>${e(first.title)}</span> ${arrow}</a>
+        </div>
+        <div class="intro-tools" hidden>
+          ${control('back','Previous film','<path d="M15 5l-7 7 7 7"/>')}
+          ${control('motion','Pause carousel','<path class="pause-icon" d="M9 5v14m6-14v14"/><path class="play-icon" d="M6 4l13 8-13 8Z"/>')}
+          ${control('next','Next film','<path d="M9 5l7 7-7 7"/>')}
+        </div>
+        <span class="sr-only" role="status" data-intro-status></span>
+      </figcaption>
+    </figure>`;
+  }
   function hero(){
 
     return `<section class="hero wrap" id="landing" aria-labelledby="hero-title"><div class="hero-copy"><p class="kicker location">${e(site.location)}</p>
     <h1 id="hero-title">Alexe <br>Andrei<span class="period">.</span></h1><p class="roles">${site.roles.map(e).join(' / ')}</p><div class="hero-actions"><a class="hero-cta" href="#work">Explore Work <span class="arrow" aria-hidden="true">↓</span></a>${reelAction}</div></div>
-    <figure class="hero-figure">${player(feature)}<figcaption><span class="kicker">Selected work</span><a href="${projectUrl(feature)}">${e(feature.title)}&nbsp;${arrow}</a></figcaption></figure></section>`;
+    ${carousel()}</section>`;
   }
   function contact(full=false){
     const tag=full?'h1':'h2';

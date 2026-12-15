@@ -376,12 +376,18 @@ if (dialog) {
       if (trigger) return;
       const inline = button.closest('.inline-film');
       if (inline && !touchLayout.matches) {
-        mountMovie(inline,button,()=>{
+        const dispose=mountMovie(inline,button,()=>{
           const frame = makeFrame(button);
           frame.className = 'drive-player';
           frame.style.setProperty('--ratio', button.dataset.filmRatio);
           inline.replaceChildren(frame);
         });
+        if(inline.hasAttribute('data-excerpt')){
+          inline.addEventListener('intro:reset',()=>{
+            dispose();
+            inline.replaceChildren(button);
+          },{once:true});
+        }
         return;
       }
       document.querySelectorAll('.inline-film video').forEach(video=>video.pause());

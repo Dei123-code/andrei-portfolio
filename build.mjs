@@ -26,8 +26,9 @@ const projects=records.map(p=>{
  const [width,height]=p.ratio.split(':').map(Number);
  return {...p,status:'published',selected:!!p.selectionOrder,width,height,drive:'https://drive.google.com/file/d/'+p.driveId};
 });
+site.intro=JSON.parse(await readFile('intro.json','utf8'));
 const versions=new Map();
-for(const file of ['styles.css','cinema.css','app.js','cinema.js','search.js','feedback.js','portfolio.css']){
+for(const file of ['styles.css','cinema.css','app.js','cinema.js','search.js','feedback.js','portfolio.css','intro.css','intro.js']){
  const digest=createHash('sha256').update(await readFile('assets/'+file)).digest('hex');
  versions.set(file,'?v='+digest.slice(0,12));
 }
