@@ -311,7 +311,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
       <div class="next-project"><span class="kicker">Next project</span>${link(projectUrl(next),e(next.title))}</div></article>`;
   }
   const description='Alexe Andrei is a filmmaker, editor and cinematographer based in Bucharest, Romania. From concept to final frame.';
-  const home=hero()+`<section class="statement wrap"><p class="kicker">01 / Practice</p><p>${e(site.positioning)}</p></section>`+work()
+  const home=hero()+work()
     +formatSection('Short Form',['project-14','project-17','project-11','project-20'])
     +formatSection('Long Form',['project-07','project-02','project-03','project-04'])
     +about()+contact();
