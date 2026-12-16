@@ -1,14 +1,12 @@
 document.documentElement.classList.add('js');
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-const narrowScreen = matchMedia('(max-width: 900px)');
-const saveData = !!navigator.connection?.saveData;
-const requestedPreviews = new Set();
+const hoverDevice = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+let hoverPreview = null;
 const status = document.querySelector('[data-global-status]');
 const announce = message => { if (status) status.textContent = message; };
 const dialog = document.querySelector('[data-film-dialog]');
-const canAutoplay = () => !reducedMotion.matches && !saveData && !document.hidden && !dialog?.open;
+
 
 // Tags are generated from the same data as the static project pages.
 const filterButtons = [...document.querySelectorAll('[data-filter]')];
@@ -40,7 +38,7 @@ function applyFilter(value, updateUrl = false) {
     const visible = chosen === 'All' || tags.get(card).includes(chosen);
     card.hidden = !visible;
     if (visible) total += 1;
-    else card.querySelectorAll('video').forEach(stopVideo);
+    else if (hoverPreview && card.contains(hoverPreview.button)) stopPreview();
   }
   for (const button of filterButtons) button.setAttribute('aria-pressed', String(button.dataset.filter === chosen));
   if (archiveNav.length) {
@@ -106,49 +104,71 @@ if (filterButtons.length) {
   addEventListener('popstate', restoreFilter);
 }
 
-// Previews load on intent and remain muted. No media URL means no request.
-function loadVideo(video) {
-  if (video.dataset.src && !video.getAttribute('src')) {
-    video.src = video.dataset.src;
-    video.load();
-  }
+// Preview just the hovered cover. The Intro carousel owns its own playback.
+function mayPreview() {
+  return hoverDevice.matches && !reducedMotion.matches && !navigator.connection?.saveData &&
+    !document.hidden && !document.querySelector('dialog[open]');
 }
-function stopVideo(video) {
-  requestedPreviews.delete(video);
-  video.pause();
-  video.parentElement?.classList.remove('is-playing');
-}
-async function startPreview(video) {
-  if (!canAutoplay()) return;
-  for (const other of requestedPreviews) if (other !== video) stopVideo(other);
-  requestedPreviews.add(video);
-  loadVideo(video);
-  video.muted = true;
-  try {
-    await video.play();
-    if (!requestedPreviews.has(video) || !canAutoplay()) stopVideo(video);
-    else video.parentElement?.classList.add('is-playing');
-  } catch { stopVideo(video); }
-}
-let keyboardInput = false;
-document.addEventListener('keydown', event => { if (event.key === 'Tab') keyboardInput = true; });
-document.addEventListener('pointerdown', () => { keyboardInput = false; });
-document.querySelectorAll('.project-link').forEach(link => {
-  const video = link.querySelector('.preview-video');
+function stopPreview() {
+  if (!hoverPreview) return;
+  const {timer,video} = hoverPreview;
+  hoverPreview = null;
+  clearTimeout(timer);
   if (!video) return;
-  link.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse' && finePointer.matches) startPreview(video); });
-  link.addEventListener('pointerleave', () => stopVideo(video));
-  link.addEventListener('focusin', () => { if (keyboardInput) startPreview(video); });
-  link.addEventListener('focusout', event => { if (!link.contains(event.relatedTarget)) stopVideo(video); });
-  video.addEventListener('error', () => stopVideo(video));
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  video.remove();
+}
+function queuePreview(button) {
+  stopPreview();
+  if (!mayPreview()) return;
+  const session = {button};
+  hoverPreview = session;
+  const cancel = () => { if (hoverPreview === session) stopPreview(); };
+  session.timer = setTimeout(() => {
+    if (hoverPreview !== session || !mayPreview() || !button.matches(':hover')) return cancel();
+    const video = document.createElement('video');
+    session.video = video;
+    video.className = 'preview-video';
+    video.defaultMuted = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.loop = true;
+    video.tabIndex = -1;
+    video.setAttribute('aria-hidden','true');
+    video.addEventListener('error',cancel,{once:true});
+    video.addEventListener('playing', () => {
+      if (hoverPreview === session && mayPreview()) video.classList.add('ready');
+      else cancel();
+    }, {once:true});
+    button.querySelector('.film-still').after(video);
+    video.src = button.dataset.mediaSrc;
+    video.play().catch(cancel);
+  },150);
+}
+for (const button of document.querySelectorAll('[data-film-link][data-media-src]')) {
+  if (button.closest('[data-intro]')) continue;
+  button.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse' && !event.buttons) queuePreview(button);
+  });
+  const leave = () => { if (hoverPreview?.button === button) stopPreview(); };
+  button.addEventListener('pointerleave', leave);
+  button.addEventListener('pointercancel', leave);
+}
+document.addEventListener('click', stopPreview, true);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' || event.key === 'Tab') stopPreview();
 });
+for (const modal of document.querySelectorAll('dialog')) {
+  new MutationObserver(() => { if (modal.open) stopPreview(); }).observe(modal,{attributes:true,attributeFilter:['open']});
+}
+reducedMotion.addEventListener('change', stopPreview);
+hoverDevice.addEventListener('change', stopPreview);
+document.addEventListener('visibilitychange', stopPreview);
+window.addEventListener('pagehide', stopPreview);
+window.addEventListener('blur', stopPreview);
 
-reducedMotion.addEventListener('change', () => {
-  if (reducedMotion.matches) document.querySelectorAll('.preview-video').forEach(stopVideo);
-});
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) document.querySelectorAll('.preview-video').forEach(stopVideo);
-});
 // Film controls are created only after the visitor selects a title.
 const icons = {
   play:'<path d="M6 4l13 8-13 8Z"/>',
