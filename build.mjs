@@ -3,7 +3,7 @@ import {mkdir,writeFile,cp,access,readFile} from 'node:fs/promises';
 import {dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 const site={name:'Alexe Andrei',roles:['Filmmaker','Editor','Cinematographer'],location:'Bucharest, Romania',copyrightYear:2026,bio:'I believe cinematography is one of the most complex and complete forms of expression. I love taking ideas further, exploring their depth, and finding the strongest way to bring them to life.',
-  editing:'Editing is at the center of my work. I also develop concepts, shoot, and carry a project through to its final frame.',positioning:'From concept to final frame.',services:['Editing','Concept development','Filming & cinematography','Short-form content','Documentary','Events & social campaigns']};
+  editing:'Editing is at the center of my work. I also develop concepts, shoot, and carry a project through to its final frame.',positioning:'From concept to final frame.',services:['Editing','Concept development','Filming & cinematography','Vertical video','Documentary','Events & social campaigns']};
 site.contact={
   phone:'0746 974 695',
   email:'andrewhasavision@gmail.com',
@@ -16,15 +16,15 @@ site.contact.links={
   instagram:'https://www.instagram.com/'+instagram+'/'
 };
 const contactLinks=new Set(Object.values(site.contact.links));
-const filters=["Editing","Cinematography","Documentary","Commercial","Short Form","Long Form"];
+const filters=["Editing","Cinematography","Documentary","Commercial","Vertical","Horizontal"];
 const records=JSON.parse(await readFile('projects.json','utf8'));
 const ids=new Set();
 const projects=records.map(p=>{
  if(!/^[a-zA-Z0-9_-]+$/.test(p.driveId)||ids.has(p.driveId)||!p.title||!p.description)throw Error(p.slug);
- if(!['16:9','9:16'].includes(p.ratio)||!['Short Form','Long Form'].includes(p.format)||p.tags.some(t=>!filters.includes(t)))throw Error(p.slug);
+ if(!['16:9','9:16'].includes(p.ratio)||p.tags.some(t=>!filters.includes(t)))throw Error(p.slug);
  ids.add(p.driveId);
  const [width,height]=p.ratio.split(':').map(Number);
- return {...p,status:'published',selected:!!p.selectionOrder,width,height,drive:'https://drive.google.com/file/d/'+p.driveId};
+ return {...p,format:width>height?'Horizontal':'Vertical',status:'published',selected:!!p.selectionOrder,width,height,drive:'https://drive.google.com/file/d/'+p.driveId};
 });
 site.intro=JSON.parse(await readFile('intro.json','utf8'));
 const versions=new Map();
@@ -76,3 +76,10 @@ for(const {html} of pages)for(const [,target] of html.matchAll(/(?:href|src)="([
  count++;
 }
 console.log(pages.length,'pages checked,',count,'links and assets');
+
+// Keep bookmarked archive links working on static hosts.
+for(const [oldPath,route] of [['short-form','vertical'],['long-form','horizontal']]){
+ const target=url(route+'/');
+ await mkdir('public/'+oldPath,{recursive:true});
+ await writeFile('public/'+oldPath+'/index.html',`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><title>Film archive</title></head><body style="background:#0a0a0a;color:#f1eee7"><a style="color:inherit" href="${target}">Open film archive</a></body></html>`);
+}

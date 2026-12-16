@@ -1,8 +1,8 @@
 export const chapters = [
   { id: 'landing', label: 'Intro' },
   { id: 'work', label: 'Work' },
-  { id: 'short-form', label: 'Short form' },
-  { id: 'long-form', label: 'Long form' },
+  { id: 'vertical', label: 'Vertical' },
+  { id: 'horizontal', label: 'Horizontal' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' }
 ];
@@ -30,8 +30,7 @@ function searchOverlay(catalog){
 function topNavigation(home, active, url) {
   const links=chapters.slice(1).map(({id,label})=>{
     const current=id===active?' aria-current="page"':'';
-    const name=label.replace(' form','');
-    return `<a href="${destination(id,home,url)}" data-key="${id}"${current}>${name}</a>`;
+    return `<a href="${destination(id,home,url)}" data-key="${id}"${current}>${label}</a>`;
   });
   return `<nav class="top-nav" aria-label="Main navigation">${links.join('')}${searchButton}</nav>`;
 }
@@ -207,7 +206,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
 </section>`;
   }
   function formatSection(type,slugs){
-    const id=type.toLowerCase().replace(' ','-');
+    const id=type.toLowerCase();
     const films=live.filter(p=>p.format===type);
     const picks=slugs.map(slug=>{
       const film=films.find(p=>p.slug===slug);
@@ -215,12 +214,19 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
       return film;
     });
     const more=films.filter(p=>!picks.includes(p));
+    const scrollable=type==='Vertical';
+    const controls=`<div class="strip-actions" hidden>
+      <span class="strip-count" aria-hidden="true"></span>
+      ${['Previous','Next'].map((direction,i)=>`<button type="button" aria-label="${direction} vertical project" aria-controls="vertical-films" data-step="${i?1:-1}"><svg width="26" height="18" viewBox="0 0 26 18" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M1 9h23m-7-7 7 7-7 7"/></svg></button>`).join('')}
+    </div>`;
     return `<section class="format-selection wrap" id="${id}" aria-labelledby="${id}-title">
       <div class="section-title">
-        <div><p class="kicker chapter-mark">${type==='Short Form'?'03':'04'} / Portfolio</p><h2 id="${id}-title">${type}<span class="period">.</span></h2></div>
+        <div><p class="kicker chapter-mark">${type==='Vertical'?'03':'04'} / Portfolio</p><h2 id="${id}-title">${type}<span class="period">.</span></h2></div>
+        ${scrollable?controls:''}
       </div>
-      <div class="format-grid">${picks.map(projectCard).join('')}</div>
-      ${more.length?`<details class="more-films">
+      ${scrollable?`<div class="format-grid film-strip" id="vertical-films" tabindex="0" role="region" aria-labelledby="vertical-title">${[...picks,...more].map(projectCard).join('')}</div>`:
+        `<div class="format-grid">${picks.map(projectCard).join('')}</div>`}
+      ${!scrollable && more.length?`<details class="more-films">
         <summary class="text-link"><span>Show all ${films.length} ${e(type)} projects</span><span>Show fewer projects</span></summary>
         <div class="format-grid">${more.map((p,i)=>projectCard(p,picks.length+i)).join('')}</div>
       </details>`:''}
@@ -228,7 +234,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   }
   function labelsFor(p){
     const labels=new Set(p.tags);
-    return [p.format,...filters.filter(tag=>labels.has(tag)&&!tag.endsWith(' Form'))];
+    return [p.format,...filters.filter(tag=>labels.has(tag)&&tag!==p.format)];
   }
   function archiveCard(p){
     const labels=labelsFor(p);
@@ -263,7 +269,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   function archive(type=''){
     if(!type)return workArchive();
     const list=live.filter(p=>p.format===type);
-    return `<section class="archive wrap standalone"><p class="kicker chapter-mark">${type==='Short Form'?'03':'04'} / Film archive</p><h1>${e(type)}<span class="period">.</span></h1>
+    return `<section class="archive wrap standalone"><p class="kicker chapter-mark">${type==='Vertical'?'03':'04'} / Film archive</p><h1>${e(type)}<span class="period">.</span></h1>
     ${link(url('work/'),'All work')}<div class="archive-grid">${list.map(projectCard).join('')}</div>${archiveList(pending.filter(p=>p.format===type))}</section>`;
   }
   function feedback(p){
@@ -312,14 +318,14 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
   }
   const description='Alexe Andrei is a filmmaker, editor and cinematographer based in Bucharest, Romania. From concept to final frame.';
   const home=hero()+work()
-    +formatSection('Short Form',['project-14','project-17','project-11','project-20'])
-    +formatSection('Long Form',['project-07','project-02','project-03','project-04'])
+    +formatSection('Vertical',['project-14','project-17','project-11','project-20'])
+    +formatSection('Horizontal',['project-07','project-02','project-03','project-04'])
     +about()+contact();
   const pages=[
     ['', '', '',description,home],
     ['work/','work','Work','The editing and cinematography archive of Alexe Andrei.',archive()],
-    ['short-form/','short-form','Short form','Short films, campaigns and vertical edits by Alexe Andrei.',archive('Short Form')],
-    ['long-form/','long-form','Long form','Documentaries and longer films by Alexe Andrei.',archive('Long Form')],
+    ['vertical/','vertical','Vertical','Vertical films, campaigns and edits by Alexe Andrei.',archive('Vertical')],
+    ['horizontal/','horizontal','Horizontal','Horizontal films and documentaries by Alexe Andrei.',archive('Horizontal')],
     ['about/','about','About','Meet Alexe Andrei, a filmmaker and editor based in Bucharest.',about(true)],
     ['contact/','contact','Contact','Contact Alexe Andrei for film and editing.',contact(true)]
   ];

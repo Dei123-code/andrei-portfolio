@@ -30,7 +30,7 @@
     }
     if(key===prev)return;
     prev=key;rail.dataset.current=key;
-    const mobileKey=key.endsWith('-form')?'work':key==='about'?(home?'work':'landing'):key;
+    const mobileKey=['vertical','horizontal'].includes(key)?'work':key==='about'?(home?'work':'landing'):key;
     for(const a of [...links,...topLinks,...mobile]){
       if(a.dataset.key===key||a.dataset.sequenceLink===mobileKey)a.setAttribute('aria-current',home?'location':'page');
       else a.removeAttribute('aria-current');

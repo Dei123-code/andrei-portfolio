@@ -16,7 +16,17 @@ const projectCards = [...document.querySelectorAll('[data-project]')];
 const filterStatus = document.querySelector('[data-filter-status]');
 const filterEmpty = document.querySelector('[data-filter-empty]');
 const tags = new Map(projectCards.map(card => [card, JSON.parse(card.dataset.tags || '[]')]));
-const archiveFormats = {work:'All','short-form':'Short Form','long-form':'Long Form'};
+const archiveFormats = {work:'All',vertical:'Vertical',horizontal:'Horizontal'};
+// Resolve previously shared links without adding a second history entry.
+function restoreChapter() {
+  const id = location.hash === '#short-form' ? 'vertical' : location.hash === '#long-form' ? 'horizontal' : '';
+  const section = id && document.getElementById(id);
+  if (!section) return;
+  history.replaceState(history.state, '', '#' + id);
+  section.scrollIntoView({behavior: 'instant'});
+}
+restoreChapter();
+addEventListener('hashchange',restoreChapter);
 const archiveNav = filterButtons.length
   ? [...document.querySelectorAll('nav a[data-key]')].filter(a => Object.prototype.hasOwnProperty.call(archiveFormats, a.dataset.key))
   : [];
@@ -34,7 +44,7 @@ function applyFilter(value, updateUrl = false) {
   }
   for (const button of filterButtons) button.setAttribute('aria-pressed', String(button.dataset.filter === chosen));
   if (archiveNav.length) {
-    const current = chosen === 'Short Form' ? 'short-form' : chosen === 'Long Form' ? 'long-form' : 'work';
+    const current = Object.keys(archiveFormats).find(key=>archiveFormats[key]===chosen) || 'work';
     document.querySelector('[data-rail]').dataset.current = current;
     for (const link of archiveNav) {
       if (link.dataset.key === current) link.setAttribute('aria-current', 'page');
@@ -82,8 +92,18 @@ for (const link of archiveNav) {
   });
 }
 if (filterButtons.length) {
-  applyFilter(new URL(location.href).searchParams.get('filter') || 'All');
-  addEventListener('popstate', () => applyFilter(new URL(location.href).searchParams.get('filter') || 'All'));
+  function restoreFilter(){
+    const url=new URL(location.href);
+    const filter=url.searchParams.get('filter');
+    const chosen=filter==='Short Form'?'Vertical':filter==='Long Form'?'Horizontal':filter;
+    if(chosen!==filter){
+      url.searchParams.set('filter',chosen);
+      history.replaceState(history.state,'',url);
+    }
+    applyFilter(chosen || 'All');
+  }
+  restoreFilter();
+  addEventListener('popstate', restoreFilter);
 }
 
 // Previews load on intent and remain muted. No media URL means no request.
@@ -419,3 +439,67 @@ document.querySelectorAll('[data-copy-email]').forEach(button => {
     }
   });
 });
+
+// Let horizontal wheel and touch gestures scroll natively. Never capture vertical page scrolling.
+const strip = document.getElementById('vertical-films');
+if (strip && strip.children.length > 1) {
+  const cards = [...strip.children];
+  const actions = document.querySelector('.strip-actions');
+  const [back, next] = actions.querySelectorAll('button');
+  const count = actions.querySelector('.strip-count');
+  const pad = n => String(n).padStart(2, '0');
+  let step, visible, frame;
+  function firstVisible() {
+    return Math.max(0, Math.min(cards.length - visible, Math.round(strip.scrollLeft / step)));
+  }
+  function updateStrip() {
+    frame = 0;
+    const start = firstVisible();
+    const label = pad(start+1) + '–' + pad(start+visible) + ' / ' + pad(cards.length);
+    if (count.textContent === label) return;
+    count.textContent = label;
+    back.setAttribute('aria-disabled', String(start === 0));
+    next.setAttribute('aria-disabled', String(start + visible === cards.length));
+  }
+  function measureStrip() {
+    step = cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left;
+    if (!step) return;
+    visible = Math.min(cards.length, Math.max(1, Math.round((strip.clientWidth - cards[0].getBoundingClientRect().width) / step) + 1));
+    actions.hidden = visible === cards.length;
+    updateStrip();
+  }
+  function scrollToCard(index) {
+    strip.scrollTo({left:step * index, behavior:reducedMotion.matches ? 'instant' : 'smooth'});
+  }
+  for (const control of [back, next]) {
+    control.addEventListener('click', () => {
+      if (control.getAttribute('aria-disabled') === 'true') return;
+      scrollToCard(firstVisible() + Number(control.dataset.step));
+    });
+  }
+  strip.addEventListener('keydown', event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    const item = event.target.closest('.project-entry');
+    const current = item ? cards.indexOf(item) : firstVisible();
+    const last = item ? cards.length - 1 : cards.length - visible;
+    const key = event.key;
+    if (!['ArrowLeft','ArrowRight','Home','End'].includes(key)) return;
+    event.preventDefault();
+    const index = key === 'Home' ? 0 : key === 'End' ? last : current + (key === 'ArrowLeft' ? -1 : 1);
+    if (index < 0 || index > last) return;
+    if (item) {
+      const selector = event.target.closest('a') ? 'a.project-link' : 'button.project-link';
+      cards[index].querySelector(selector).focus({preventScroll:true});
+      const start = firstVisible();
+      if (index < start) scrollToCard(index);
+      else if (index >= start + visible) scrollToCard(index - visible + 1);
+    } else scrollToCard(index);
+  });
+  strip.addEventListener('scroll', () => {
+    if (!frame) frame = requestAnimationFrame(updateStrip);
+  }, {passive:true});
+  if (window.ResizeObserver) new ResizeObserver(measureStrip).observe(strip);
+  addEventListener('resize',measureStrip);
+  addEventListener('pageshow',measureStrip);
+  measureStrip();
+}

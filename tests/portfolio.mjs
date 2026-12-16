@@ -4,12 +4,20 @@ import {indexCatalog,search} from '../assets/search.js';
 
 const read=file=>readFileSync(file,'utf8');
 const records=JSON.parse(read('projects.json'));
-const pages=readdirSync('public',{recursive:true}).filter(p=>p.endsWith('.html'));
+const redirects={'short-form/index.html':'vertical','long-form/index.html':'horizontal'};
+for(const [path,id] of Object.entries(redirects)){
+  assert.ok(read('public/'+path).includes('0;url=/andrei-portfolio/'+id+'/'));
+}
+const pages=readdirSync('public',{recursive:true}).filter(p=>p.endsWith('.html') && !Object.hasOwn(redirects,p));
 const catalogPath=read('public/index.html').match(/data-catalog="\/andrei-portfolio\/(assets\/projects-[a-f0-9]+\.json)"/)[1];
 const catalog=JSON.parse(read('public/'+catalogPath)), index=indexCatalog(catalog);
 assert.equal(catalog.length,records.length);
 for(const page of pages){
   const html=read('public/'+page);
+  assert.doesNotMatch(html,/(short|long)[ -]form/i,page);
+  for(const name of ['Vertical','Horizontal']){
+    assert.ok(html.includes('data-key="'+name.toLowerCase()+'"'),page);
+  }
   assert.equal((html.match(/class="open-search"/g)||[]).length,2,page);
   assert.equal((html.match(/id="project-search"/g)||[]).length,1,page);
   assert.ok(html.includes(catalogPath));
@@ -26,7 +34,7 @@ for(const film of records){
   assert.ok(read('public/work/index.html').includes('data-rating-for="'+film.slug+'" hidden'));
   assert.ok(search(index,film.title).some(p=>p.href==='/andrei-portfolio/'+path));
 }
-for(const [query,n] of [['gRiViTA',6],['Salvamnot',7],['salvamnt',7],['graffi',1],['writing',1],['reportage',1],['short form commercial',12],['university assignments',1]]){
+for(const [query,n] of [['gRiViTA',6],['Salvamnot',7],['salvamnt',7],['graffi',1],['writing',1],['reportage',1],['vertical commercial',12],['horizontal documentary',5],['university assignments',1]]){
   assert.ok(search(index,query).some(p=>p.href.endsWith('/project-'+String(n).padStart(2,'0')+'/')),query);
 }
 assert.equal(search(index,'zzyyqqxx').length,0);
@@ -34,6 +42,19 @@ console.log('Verified navigation and search on '+pages.length+' pages, feedback 
 
 const intro=JSON.parse(read('intro.json'));
 const home=read('public/index.html');
+const strip=home.split('id="vertical-films"')[1].split('</section>')[0];
+assert.ok(!strip.includes('<details'));
+const stripIds=[...strip.matchAll(/data-project-url="\/andrei-portfolio\/work\/([^/]+)\/"/g)].map(m=>m[1]);
+assert.deepEqual(stripIds.slice(0,4),['project-14','project-17','project-11','project-20']);
+for(const [format,ratio] of [['Vertical','9:16'],['Horizontal','16:9']]){
+  const slugs=records.filter(p=>p.ratio===ratio).map(p=>p.slug).sort();
+  if(format==='Vertical')assert.deepEqual(stripIds.sort(),slugs);
+  const results=search(index,format).map(p=>p.href.split('/').at(-2)).sort();
+  assert.deepEqual(results,slugs);
+  assert.ok(read('public/work/index.html').includes('data-filter="'+format+'"'));
+  assert.equal((read('public/'+format.toLowerCase()+'/index.html').match(/data-film-link/g)||[]).length,slugs.length);
+}
+console.log('Verified orientation filters, archive routes, search, legacy links and vertical project order.');
 const carousel=home.split('data-intro role=')[1].split('</figure>')[0];
 assert.deepEqual(Object.keys(intro).sort(),records.filter(p=>p.ratio==='16:9').map(p=>p.slug).sort());
 const slides=carousel.split('class="intro-slide inline-film"').slice(1);
