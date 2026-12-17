@@ -21,6 +21,7 @@ jobs:
             /intro.json
             /prepare-intro.py
             /prepare-media.py
+            /.github/media-key.mjs
             /projects.json
             /tests/*.mjs
             /assets/*.css
@@ -30,32 +31,32 @@ jobs:
             /assets/stills/*.webp
             /assets/SpaceGrotesk.woff
             /assets/SpaceGrotesk-license.txt
+      - id: media-key
+        run: node .github/media-key.mjs >> "$GITHUB_OUTPUT"
       - run: node build.mjs && node tests/portfolio.mjs
-      - name: Check hosted feedback without posting test data
-        run: node tests/service.mjs
       - uses: actions/cache/restore@v4
         if: github.ref == 'refs/heads/features/intro-carousel'
         with:
           path: media
-          key: films-v1-1-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-1-${{ steps.media-key.outputs.key }}
           fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         if: github.ref == 'refs/heads/features/intro-carousel'
         with:
           path: media
-          key: films-v1-2-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-2-${{ steps.media-key.outputs.key }}
           fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         if: github.ref == 'refs/heads/features/intro-carousel'
         with:
           path: media
-          key: films-v1-3-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-3-${{ steps.media-key.outputs.key }}
           fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         if: github.ref == 'refs/heads/features/intro-carousel'
         with:
           path: media
-          key: films-v1-4-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-4-${{ steps.media-key.outputs.key }}
           fail-on-cache-miss: true
       - name: Check intro exports on the carousel branch
         if: github.ref == 'refs/heads/features/intro-carousel'

@@ -40,11 +40,14 @@ jobs:
           sparse-checkout: |
             /projects.json
             /prepare-media.py
+            /.github/media-key.mjs
+      - id: media-key
+        run: node .github/media-key.mjs >> "$GITHUB_OUTPUT"
       - id: video
         uses: actions/cache@v4
         with:
           path: media
-          key: films-v1-${{ matrix.group }}-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-${{ matrix.group }}-${{ steps.media-key.outputs.key }}
       - name: Encode public portfolio films
         if: steps.video.outputs.cache-hit != 'true'
         run: |
@@ -69,6 +72,7 @@ jobs:
           sparse-checkout: |
             /build.mjs
             /prepare-media.py
+            /.github/media-key.mjs
             /edition.mjs
             /intro.json
             /prepare-intro.py
@@ -80,42 +84,44 @@ jobs:
             /assets/stills/*.webp
             /assets/SpaceGrotesk.woff
             /assets/SpaceGrotesk-license.txt
+      - id: media-key
+        run: node .github/media-key.mjs >> "$GITHUB_OUTPUT"
       - uses: actions/cache/restore@v4
         with:
           path: media
-          key: films-v1-1-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-1-${{ steps.media-key.outputs.key }}
           fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         with:
           path: media
-          key: films-v1-2-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-2-${{ steps.media-key.outputs.key }}
           fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         with:
           path: media
-          key: films-v1-3-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-3-${{ steps.media-key.outputs.key }}
           fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         with:
           path: media
-          key: films-v1-4-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-4-${{ steps.media-key.outputs.key }}
           fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         with:
           path: media
-          key: films-v1-5-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-5-${{ steps.media-key.outputs.key }}
           fail-on-cache-miss: true
       - uses: actions/cache/restore@v4
         with:
           path: media
-          key: films-v1-6-${{ hashFiles('projects.json', 'prepare-media.py') }}
+          key: films-v1-6-${{ steps.media-key.outputs.key }}
           fail-on-cache-miss: true
       - name: Restore silent intro clips
         id: intro
         uses: actions/cache@v4
         with:
           path: public/intro
-          key: intro-v1-${{ hashFiles('projects.json', 'intro.json', 'prepare-intro.py', 'prepare-media.py') }}
+          key: intro-v2-${{ steps.media-key.outputs.key }}-${{ hashFiles('intro.json', 'prepare-intro.py') }}
       - name: Build silent intro clips
         if: steps.intro.outputs.cache-hit != 'true'
         run: |

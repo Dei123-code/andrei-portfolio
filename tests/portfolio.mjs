@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync,readdirSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {indexCatalog,search} from '../assets/search.js';
 
 const read=file=>readFileSync(file,'utf8');
@@ -12,8 +12,10 @@ const pages=readdirSync('public',{recursive:true}).filter(p=>p.endsWith('.html')
 const catalogPath=read('public/index.html').match(/data-catalog="\/andrei-portfolio\/(assets\/projects-[a-f0-9]+\.json)"/)[1];
 const catalog=JSON.parse(read('public/'+catalogPath)), index=indexCatalog(catalog);
 assert.equal(catalog.length,records.length);
+assert.ok(!existsSync('public/assets/feedback.js'));
 for(const page of pages){
   const html=read('public/'+page);
+  assert.doesNotMatch(html,/data-feedback|feedback\.js|data-rating-for|work-score|rate this film|name="score"|comments|not rated yet/i,page);
   assert.doesNotMatch(html,/(short|long)[ -]form/i,page);
   for(const name of ['Vertical','Horizontal']){
     assert.ok(html.includes('data-key="'+name.toLowerCase()+'"'),page);
@@ -25,20 +27,21 @@ for(const page of pages){
 for(const film of records){
   const path='work/'+film.slug+'/';
   const page=read('public/'+path+'index.html');
-  assert.ok(page.includes('data-feedback="'+film.slug+'"'));
-  assert.ok(page.indexOf('class="film-story"')<page.indexOf('data-feedback='));
-  assert.ok(page.indexOf('data-feedback=')<page.indexOf('class="next-project"'));
-  assert.equal((page.match(/name="score"/g)||[]).length,10);
+  assert.ok(page.includes('class="film-story"'));
+  assert.ok(page.indexOf('class="film-story"')<page.indexOf('class="next-project"'));
+  const entry=catalog.find(p=>p.href==='/andrei-portfolio/'+path);
+  assert.equal(entry.description,film.description);
+  const description=film.description.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+  assert.ok(page.includes('<p class="film-description">'+description+'</p>'));
   assert.ok(page.includes('data-media-src="/andrei-portfolio/media/'+film.slug+'.mp4"'));
   assert.ok(page.includes('/'+film.driveId+'/preview'));
-  assert.ok(read('public/work/index.html').includes('data-rating-for="'+film.slug+'" hidden'));
   assert.ok(search(index,film.title).some(p=>p.href==='/andrei-portfolio/'+path));
 }
 for(const [query,n] of [['gRiViTA',6],['Salvamnot',7],['salvamnt',7],['graffi',1],['writing',1],['reportage',1],['vertical commercial',12],['horizontal documentary',5],['university assignments',1]]){
   assert.ok(search(index,query).some(p=>p.href.endsWith('/project-'+String(n).padStart(2,'0')+'/')),query);
 }
 assert.equal(search(index,'zzyyqqxx').length,0);
-console.log('Verified navigation and search on '+pages.length+' pages, feedback and player links for '+records.length+' projects.');
+console.log('Verified navigation and search on '+pages.length+' pages, descriptions and player links for '+records.length+' projects.');
 
 const intro=JSON.parse(read('intro.json'));
 const home=read('public/index.html');

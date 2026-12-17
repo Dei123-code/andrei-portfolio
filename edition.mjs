@@ -77,7 +77,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     <link rel="icon" href="${a('aa-symbol.svg')}" type="image/svg+xml"><link rel="stylesheet" href="${a('styles.css')}"><link rel="stylesheet" href="${a('cinema.css')}"><script src="${a('app.js')}" defer></script><script src="${a('cinema.js')}" defer></script><link rel="stylesheet" href="${a('portfolio.css')}">
     <script type="module" src="${a('search.js')}"></script>
     ${route===''?`<link rel="stylesheet" href="${a('intro.css')}"><script type="module" src="${a('intro.js')}"></script>`:''}
-    ${body.includes('data-feedback')||body.includes('data-rating-for')?`<script type="module" src="${a('feedback.js')}"></script>`:''}</head>
+    </head>
     <body id="top" class="has-responsive-navigation" data-page="${e(active||'home')}"><a class="skip-link" href="#main-content">Skip to content</a>
     <header class="mast"><a class="brand" href="${url('')}" aria-label="Alexe Andrei — home">${logo}</a><div class="mast-inner"><span class="mast-title">Film &amp; Editing</span><a class="mast-email" href="${url('work/')}">Archive ${arrow}</a>${topNavigation(route==='',active,url)}</div></header>
     ${sequenceMarkup({home:route==='',active,url})}<main id="main-content" tabindex="-1">${body}</main>
@@ -249,7 +249,7 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
       `)}
       <a class="film-index-link" href="${projectUrl(p)}">
         <div class="film-index-caption"><h2>${e(p.title)}</h2><span>${e(p.year||'')}</span>${arrow}</div>
-        <p class="film-tags">${labels.map(e).join(' / ')}<span class="work-score" data-rating-for="${p.slug}" hidden></span></p>
+        <p class="film-tags">${labels.map(e).join(' / ')}</p>
       </a>
     </article>`;
   }
@@ -272,34 +272,6 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
     return `<section class="archive wrap standalone"><p class="kicker chapter-mark">${type==='Vertical'?'03':'04'} / Film archive</p><h1>${e(type)}<span class="period">.</span></h1>
     ${link(url('work/'),'All work')}<div class="archive-grid">${list.map(projectCard).join('')}</div>${archiveList(pending.filter(p=>p.format===type))}</section>`;
   }
-  function feedback(p){
-    return `<section class="film-feedback" aria-label="Ratings and comments" data-feedback="${p.slug}">
-      <div class="score-row">
-        <p data-average aria-live="polite">Loading ratings…</p>
-        <div class="rate-actions">
-          <span id="rate-label">Rate this film</span>
-          <div class="star-control" role="radiogroup" aria-labelledby="rate-label">
-            <span class="star-art" aria-hidden="true">${'<svg viewBox="0 0 24 24"><path d="m12 2 3 6.6 7.3.8-5.4 5 1.5 7.1-6.4-3.6-6.4 3.6 1.5-7.1-5.4-5L9 8.6Z"/></svg>'.repeat(5)}</span>
-            ${Array.from({length:10},(_,i)=>`<input type="radio" name="score" value="${i+1}" aria-label="${(i+1)/2} ${i===1?'star':'stars'}" disabled>`).join('')}
-          </div>
-          <output data-personal></output>
-        </div>
-      </div>
-      <p class="feedback-message" role="status" data-score-message></p>
-      <details class="discussion">
-        <summary>Comments <span data-count></span></summary>
-        <form class="comment-form">
-          <label>Name or pseudonym<input name="name" autocomplete="nickname" maxlength="48" required></label>
-          <label>Comment<textarea name="body" rows="3" maxlength="1200" required></textarea></label>
-          <label class="sr-only" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-          <div><p>Comments appear after review. Please leave out links.</p><button type="submit">Submit comment</button></div>
-          <p role="status" data-form-message></p>
-        </form>
-        <ul class="comments"></ul><p data-comment-message role="status"></p>
-        <button type="button" data-more hidden>Load more</button>
-      </details>
-    </section>`;
-  }
   function project(p,index){
     const next=live[(index+1)%live.length];
     const pairs=[['Format',p.format],['Running time',p.duration],['My role',p.roles.join(' / ')],['Client',p.client],['Year',p.year]].filter(([,v])=>v);
@@ -313,7 +285,6 @@ export function edition({site,projects,filters,e,url,a,mediaUrl,externalUrl,orig
           <p class="film-tags">${labelsFor(p).map(e).join(' / ')}</p>
         </div>
       </div>
-      ${feedback(p)}
       <div class="next-project"><span class="kicker">Next project</span>${link(projectUrl(next),e(next.title))}</div></article>`;
   }
   const description='Alexe Andrei is a filmmaker, editor and cinematographer based in Bucharest, Romania. From concept to final frame.';
